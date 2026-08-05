@@ -1,0 +1,65 @@
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters
+from rest_framework.decorators import action
+from rest_framework.mixins import (
+    CreateModelMixin,
+    DestroyModelMixin,
+    ListModelMixin,
+    RetrieveModelMixin,
+    UpdateModelMixin,
+)
+from rest_framework.viewsets import GenericViewSet
+
+from apps.common.pagination import AppPagination
+from apps.common.views import AppAPIView
+
+
+class AppGenericViewSet(GenericViewSet):
+    pass
+
+
+class AppModelCUDAPIViewSet(
+    AppAPIView, CreateModelMixin, UpdateModelMixin, DestroyModelMixin, AppGenericViewSet
+):
+    pass
+
+
+class AppModelCreateAPIViewSet(AppAPIView, CreateModelMixin, AppGenericViewSet):
+    pass
+
+
+class AppModelRetrieveAPIViewSet(AppAPIView, RetrieveModelMixin, AppGenericViewSet):
+    pass
+
+
+class AppModelUpdateAPIViewSet(AppAPIView, UpdateModelMixin, AppGenericViewSet):
+    pass
+
+
+class AppModelDestroyAPIViewSet(AppAPIView, DestroyModelMixin, AppGenericViewSet):
+    pass
+
+
+class AppModelListAPIViewSet(AppAPIView, ListModelMixin, AppGenericViewSet):
+
+    pagination_class = AppPagination
+    filter_backends = [
+        DjangoFilterBackend,
+        filters.SearchFilter,
+        filters.OrderingFilter,
+    ]
+
+    filterset_fields = []
+    search_fields = []
+    ordering_fields = "__all__"
+
+    all_table_columns = {}
+
+    @action(
+        methods=["GET"],
+        url_path="table-meta",
+        detail=False,
+    )
+    def get_meta_for_table_handler(self, *args, **kwargs):
+
+        return self.send_response(data=self.get_meta_for_table())
