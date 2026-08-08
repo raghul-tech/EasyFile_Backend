@@ -71,6 +71,7 @@ class User(AbstractUser, AbstractBaseCMModel):
     - phone_number: User's phone number
     - user_role: Role of the user (USER, ADMIN, etc.)
     - is_active: Whether the user account is active
+    - is_deleted: Whether the user account is deleted
     - is_staff: Whether the user can access the admin site
     - is_superuser: Whether the user has all permissions
     - last_login: Last login timestamp
@@ -105,6 +106,7 @@ class User(AbstractUser, AbstractBaseCMModel):
         default=UserRole.USER,
     )
     is_active = models.BooleanField(default=True)
+    is_deleted = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
     last_login = models.DateTimeField(**COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG)
