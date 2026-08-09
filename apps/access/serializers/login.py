@@ -2,7 +2,7 @@ from rest_framework import serializers
 from rest_framework.authtoken.models import Token
 
 from apps.access.models import User
-from apps.common.serializers import AppReadOnlyModelSerializer
+from apps.common.serializers import AppReadOnlyModelSerializer, AppSerializer
 
 
 class BaseLoginSerializer(AppReadOnlyModelSerializer):
@@ -19,3 +19,21 @@ class BaseLoginSerializer(AppReadOnlyModelSerializer):
 
         token, _ = Token.objects.get_or_create(user=obj)
         return token.key if token else None
+
+
+class LoginValidateSerializer(AppSerializer):
+    """Serializer for login validation"""
+
+    email = serializers.EmailField()
+    password = serializers.CharField()
+
+    def validate(self, attrs):
+        """Validate email and password"""
+
+        user = User.objects.filter(email=attrs["email"]).first()
+        if not user:
+            raise serializers.ValidationError("User not found")
+        if not user.check_password(attrs["password"]):
+            raise serializers.ValidationError("Invalid password")
+        attrs["user"] = user
+        return attrs

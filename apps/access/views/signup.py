@@ -1,3 +1,5 @@
+from django.utils import timezone
+
 from apps.access.models import User
 from apps.access.serializers import (
     BaseLoginSerializer,
@@ -57,6 +59,8 @@ class SignUpOTPVerifyAPIView(NonAuthAPIViewMixin, AppAPIView):
                     email=serializer.data.get("email"),
                     password=serializer.data.get("password"),
                     full_name=serializer.data.get("full_name"),
+                    email_verified=True,
+                    email_verified_at=timezone.now(),
                 )
             except Exception as e:
                 return self.send_error_response(
