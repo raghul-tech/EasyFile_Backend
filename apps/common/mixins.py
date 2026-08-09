@@ -27,12 +27,14 @@ class AuthAPIViewMixin:
         return self.get_request().user
 
     @staticmethod
-    def send_response(data=None, status_code=status.HTTP_200_OK, **kwargs):
+    def send_response(
+        data=None, status_code=status.HTTP_200_OK, action_code="DO_NOTHING", **kwargs
+    ):
         return Response(
             data={
                 "data": data,
                 "status": "success" if is_success(status_code) else "error",
-                "status_code": status_code,
+                "action_code": action_code,
                 **kwargs,
             },
             status=status_code,
