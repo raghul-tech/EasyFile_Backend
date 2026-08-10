@@ -38,7 +38,10 @@ class UserManager(BaseManager):
         user = self.model(
             email=email, user_role=role, username=username, **extra_fields
         )
-        user.set_password(password)
+        if password:
+            user.set_password(password)
+        else:
+            user.set_unusable_password()
         user.save()
         return user
 
