@@ -1,9 +1,15 @@
+import random
 import secrets
 import string
 
+from django.conf import settings
+from django.core.cache import cache
+from django.core.cache.backends.base import DEFAULT_TIMEOUT
+from rest_framework import serializers
+
 
 def random_n_token(n=10):
-    """Geneerate a random token with `n` length."""
+    """Geneerate a random token with n length."""
 
     allowed_characters = string.ascii_letters + string.digits
     return "".join(secrets.choice(allowed_characters) for _ in range(n))
@@ -13,3 +19,68 @@ def unpack_dj_choices(choices):
     """Return value and corresponding label for that choice."""
 
     return [{"id": key, "identity": str(value)} for key, value in choices]
+
+
+def validate_integer_length(length):
+    """Validates the length of an integer."""
+
+    def validator(value):
+        """Validate the length of the integer."""
+
+        value_str = str(value)
+        if len(value_str) != length:
+            raise serializers.ValidationError(f"Must be exactly {length} digits.")
+        return value
+
+    return validator
+
+
+def random_n_digits(n=4):
+    """Returns a random number with n length."""
+
+    range_start = 10 ** (n - 1)
+    range_end = (10**n) - 1
+    return str(random.randint(range_start, range_end))
+
+
+def generate_otp(identity, length=4, expiry=None):
+    """
+    Generate and cache an OTP for the given identity.
+
+    Args:
+        identity: The identity to generate OTP for (e.g., email, phone number)
+        length: Number of digits in the OTP (default: 4)
+        expiry: Cache expiry time in seconds (default: DEFAULT_TIMEOUT)
+
+    Returns:
+        The generated OTP as a string
+    """
+
+    key = f"otp_{identity}"
+    cache.delete(key)
+    otp = random_n_digits(length)
+    cache.set(key=key, value=otp, timeout=expiry or DEFAULT_TIMEOUT)
+    return otp
+
+
+def validate_otp(identity, otp):
+    """
+    Validate an OTP for the given identity.
+
+    Args:
+        identity: The identity to validate OTP for (e.g., email, phone number)
+        otp: The OTP to validate
+
+    Returns:
+        True if the OTP is valid, False otherwise
+    """
+
+    key = f"otp_{identity}"
+    cached_otp = cache.get(key)
+    if settings.MASTER_OTP_ENABLED and str(otp) == settings.MASTER_OTP:
+        cache.delete(key)
+        return True
+    if cached_otp == str(otp):
+        cache.delete(key)
+        return True
+    return False

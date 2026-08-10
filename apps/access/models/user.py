@@ -26,7 +26,7 @@ class UserManager(BaseManager):
             username = f"{slugify(email.split('@')[0])}{random.randint(1000, 9999)}"
         return username
 
-    def create_user(self, email, password=None, role=UserRole.USER, **extra_fields):
+    def create_user(self, email, password=None, role=UserRole.user, **extra_fields):
         """
         Create and return a regular user with the given email and password.
         """
@@ -38,7 +38,10 @@ class UserManager(BaseManager):
         user = self.model(
             email=email, user_role=role, username=username, **extra_fields
         )
-        user.set_password(password)
+        if password:
+            user.set_password(password)
+        else:
+            user.set_unusable_password()
         user.save()
         return user
 
@@ -51,9 +54,7 @@ class UserManager(BaseManager):
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("email_verified", True)
         extra_fields.setdefault("email_verified_at", timezone.now())
-        user = self.create_user(
-            email, password, role=UserRole.SUPER_ADMIN, **extra_fields
-        )
+        user = self.create_user(email, password, role=UserRole.admin, **extra_fields)
         return user
 
 
@@ -66,8 +67,7 @@ class User(AbstractUser, AbstractBaseCMModel):
     - email: Unique email address for user identification
     - password: Hashed password for authentication
     - username: Unique username for user identification
-    - first_name: User's first name
-    - last_name: User's last name
+    - full_name: User's full name
     - phone_number: User's phone number
     - user_role: Role of the user (USER, ADMIN, etc.)
     - is_active: Whether the user account is active
@@ -88,11 +88,7 @@ class User(AbstractUser, AbstractBaseCMModel):
     email = models.EmailField(max_length=COMMON_CHAR_FIELD_MAX_LENGTH, unique=True)
     password = models.CharField(max_length=COMMON_CHAR_FIELD_MAX_LENGTH)
     username = models.CharField(max_length=COMMON_CHAR_FIELD_MAX_LENGTH, unique=True)
-    first_name = models.CharField(
-        max_length=COMMON_CHAR_FIELD_MAX_LENGTH,
-        **COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG,
-    )
-    last_name = models.CharField(
+    full_name = models.CharField(
         max_length=COMMON_CHAR_FIELD_MAX_LENGTH,
         **COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG,
     )
@@ -103,7 +99,7 @@ class User(AbstractUser, AbstractBaseCMModel):
     user_role = models.CharField(
         max_length=COMMON_CHAR_FIELD_MAX_LENGTH,
         choices=UserRole.choices,
-        default=UserRole.USER,
+        default=UserRole.user,
     )
     is_active = models.BooleanField(default=True)
     is_deleted = models.BooleanField(default=False)
@@ -113,7 +109,7 @@ class User(AbstractUser, AbstractBaseCMModel):
     auth_provider = models.CharField(
         max_length=COMMON_CHAR_FIELD_MAX_LENGTH,
         choices=UserAuthProvider.choices,
-        default=UserAuthProvider.EMAIL,
+        default=UserAuthProvider.email,
     )
     google_id = models.CharField(
         max_length=COMMON_CHAR_FIELD_MAX_LENGTH,

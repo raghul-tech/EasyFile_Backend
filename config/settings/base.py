@@ -30,8 +30,19 @@ SECRET_KEY = env("DJANGO_SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["localhost", "0.0.0.0", "127.0.0.1"]
 
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+# CSRF_TRUSTED_ORIGINS = [
+#     "http://localhost:3000",
+#     "http://127.0.0.1:3000",
+# ]
+
+CORS_ALLOW_CREDENTIALS = True
 
 # Application definition
 
@@ -48,6 +59,7 @@ THIRD_PARTY_APPS = [
     "django_extensions",
     "rest_framework",
     "rest_framework.authtoken",
+    "corsheaders",
 ]
 
 CUSTOM_APPS = [
@@ -59,6 +71,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + CUSTOM_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -72,7 +85,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [APPS_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -126,6 +139,17 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# CACHE settings
+REDIS_URL = env("CELERY_BROKER_URL", default="redis://redis:6379/0")
+REDIS_SSL = REDIS_URL.startswith("rediss://")
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+        # "TIMEOUT": None,
+    },
+}
+
 # REST Framework
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -166,3 +190,48 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# OTP
+MASTER_OTP_ENABLED = env.bool("MASTER_OTP_ENABLED", default=False)
+MASTER_OTP = env.str("MASTER_OTP", default="")
+
+# Brevo API Key
+BREVO_API_KEY = env("BREVO_API_KEY")
+
+# ---- Email (SMTP relay — works for Brevo, SMTP2GO, Postmark, etc.
+#      just swap host + credentials, code never changes) ----
+EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+EMAIL_HOST = "smtp-relay.brevo.com"  # e.g. Brevo's SMTP host — check your provider's docs for theirs
+EMAIL_PORT = 587
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_SEND_ENABLED = env.bool("EMAIL_SEND_ENABLED", default=False)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER")  # your SMTP login from the provider dashboard
+EMAIL_HOST_PASSWORD = env(
+    "EMAIL_HOST_PASSWORD"
+)  # your SMTP key/password (never hardcode this)
+EMAIL_SENDER_ADDRESS = env.str(
+    "EMAIL_SENDER_ADDRESS", default="raghultech.app@gmail.com"
+)
+EMAIL_SENDER_NAME = env.str("EMAIL_SENDER_NAME", default="Easy File")
+ANYMAIL = {
+    "BREVO_API_KEY": BREVO_API_KEY,  # from Settings → SMTP & API → API Keys tab
+}
+DEFAULT_FROM_EMAIL = f"{EMAIL_SENDER_NAME} <{EMAIL_SENDER_ADDRESS}>"
+
+
+# ---- Celery ----
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
+CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default="redis://localhost:6379/0")
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TIMEZONE = "Asia/Kolkata"
+
+# Google OAuth
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET")
+GOOGLE_OAUTH_LINK = env("GOOGLE_OAUTH_LINK")
+GOOGLE_REDIRECT_URI = env("GOOGLE_REDIRECT_URI")
+
+# FE
+FRONTEND_REDIRECT_URL = env("FRONTEND_REDIRECT_URL")
