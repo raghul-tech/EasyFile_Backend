@@ -5,5 +5,6 @@ from .login import (
     GoogleExchangeAPIView,
     GoogleLoginURLAPIView,
     LoginAPIView,
+    LogoutAPIView,
 )
 from .signup import SignUpOTPSendAPIView, SignUpOTPVerifyAPIView

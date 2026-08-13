@@ -134,3 +134,15 @@ class GoogleExchangeAPIView(NonAuthAPIViewMixin, AppAPIView):
         return self.send_response(
             BaseLoginSerializer(user).data, action_code="GOOGLE_OAUTH_SUCCESS"
         )
+
+
+class LogoutAPIView(AppAPIView):
+    """Logout API view"""
+
+    def post(self, request):
+        """POST request for logout"""
+
+        request.auth.delete()
+        return self.send_response(
+            {"message": "Logout successfully"}, action_code="LOGOUT_SUCCESS"
+        )
