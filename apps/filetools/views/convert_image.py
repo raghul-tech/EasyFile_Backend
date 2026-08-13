@@ -1,12 +1,12 @@
 from apps.common.mixins import NonAuthAPIViewMixin
 from apps.common.views import AppAPIView
 from apps.filetools.config import CONTENT_TYPES, SUPPORTED_CONVERSIONS
-from apps.filetools.serializers import ConvertFileSerializer
+from apps.filetools.serializers import ConvertImageSerializer
 
 
-class ConvertFileAPIView(NonAuthAPIViewMixin, AppAPIView):
+class ConvertImageAPIView(NonAuthAPIViewMixin, AppAPIView):
 
-    serializer_class = ConvertFileSerializer
+    serializer_class = ConvertImageSerializer
 
     def post(self, request):
 

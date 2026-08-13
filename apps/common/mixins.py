@@ -1,5 +1,6 @@
 # Create your views here.
 import io
+import os
 from contextlib import suppress
 
 import filetype
@@ -62,16 +63,17 @@ class AuthAPIViewMixin:
         """
         Detect the file type from the file stream
         """
+
         kind = filetype.guess(file_stream)
         if kind is None:
             return None
         return kind.extension.lower()
 
-    def get_file_name(self, file_stream):
-        """
-        Get the file name from the file stream
-        """
-        return file_stream.name
+    def get_file_name(self, uploaded_file):
+        """Get the file name without extension"""
+
+        name_without_ext, _ = os.path.splitext(uploaded_file.name)
+        return name_without_ext
 
     @staticmethod
     def send_response(

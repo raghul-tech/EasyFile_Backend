@@ -3,7 +3,7 @@ from rest_framework import serializers
 from apps.common.serializers import AppSerializer
 
 
-class ConvertFileSerializer(AppSerializer):
+class ConvertImageSerializer(AppSerializer):
 
     file = serializers.FileField()
     target_ext = serializers.CharField()

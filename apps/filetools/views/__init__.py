@@ -1,2 +1,2 @@
 # flake8: noqa: F401
-from .convert_file import ConvertFileAPIView
+from .convert_image import ConvertImageAPIView
