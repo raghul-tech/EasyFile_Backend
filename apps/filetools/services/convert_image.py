@@ -1,48 +1,52 @@
 import io
-from functools import partial
 
 from PIL import Image
 
+from apps.filetools.config import ImageFormats
 
-def convert_image(uploaded_file, target_format):
+ICO_SIZES = [(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
+
+
+def convert_image(uploaded_file, target_format: str) -> bytes:
     """
-    target_format: "PNG" | "JPEG" | "WEBP"  (Pillow's format names)
+    target_format: any Pillow format name from FORMAT_MAP's values,
+    e.g. "PNG" | "JPEG" | "WEBP" | "BMP" | "TIFF" | "ICO"
     """
 
-    img = Image.open(uploaded_file)
+    try:
+        img = Image.open(uploaded_file)
+    except Exception as e:
+        raise Exception(f"Failed to open image: {str(e)}")
 
-    # JPEG has no alpha channel — flatten transparency onto white
-    # instead of Pillow raising an error or silently corrupting colors.
-    if target_format == "JPEG" and img.mode in ("RGBA", "P"):
+    if target_format in (
+        ImageFormats.jpeg,
+        ImageFormats.jpg,
+        ImageFormats.bmp,
+    ) and img.mode in ("RGBA", "P"):
         img = img.convert("RGB")
 
     buffer = io.BytesIO()
     save_kwargs = {"format": target_format}
 
-    if target_format == "PNG":
-        # PNG is always lossless — compress_level only affects file
-        # size/speed, never pixel data. 6 is Pillow's balanced default.
+    if target_format == ImageFormats.png:
         save_kwargs["compress_level"] = 6
 
-    elif target_format == "WEBP":
-        # WebP supports true lossless mode — use it so a PNG/WEBP
-        # round-trip loses literally zero pixel data.
+    elif target_format == ImageFormats.webp:
         save_kwargs["lossless"] = True
         save_kwargs["quality"] = 100
 
-    elif target_format == "JPEG":
-        # JPEG is inherently lossy — this is the ceiling, not a choice.
-        # quality=100 + subsampling=0 avoids ADDING further loss
-        # beyond what JPEG's format already costs.
+    elif target_format == ImageFormats.jpeg or target_format == ImageFormats.jpg:
         save_kwargs["quality"] = 100
         save_kwargs["subsampling"] = 0
 
+    elif target_format == ImageFormats.tiff:
+        save_kwargs["compression"] = "tiff_lzw"
+
+    elif target_format == ImageFormats.ico:
+        max_dim = max(img.size)
+        save_kwargs["sizes"] = [s for s in ICO_SIZES if s[0] <= max_dim] or [
+            (max_dim, max_dim)
+        ]
+
     img.save(buffer, **save_kwargs)
     return buffer.getvalue()
-
-
-convert_jpg_to_png = partial(convert_image, target_format="PNG")
-convert_png_to_jpg = partial(convert_image, target_format="JPEG")
-convert_jpg_to_webp = partial(convert_image, target_format="WEBP")
-convert_png_to_webp = partial(convert_image, target_format="WEBP")
-convert_webp_to_png = partial(convert_image, target_format="PNG")

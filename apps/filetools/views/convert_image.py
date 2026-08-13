@@ -1,7 +1,8 @@
 from apps.common.mixins import NonAuthAPIViewMixin
 from apps.common.views import AppAPIView
-from apps.filetools.config import CONTENT_TYPES, SUPPORTED_CONVERSIONS
+from apps.filetools.config import CONTENT_TYPES
 from apps.filetools.serializers import ConvertImageSerializer
+from apps.filetools.services import convert_image
 
 
 class ConvertImageAPIView(NonAuthAPIViewMixin, AppAPIView):
@@ -15,31 +16,21 @@ class ConvertImageAPIView(NonAuthAPIViewMixin, AppAPIView):
         uploaded_file = serializer.validated_data["file"]
         target_ext = serializer.validated_data["target_ext"]
 
-        # Detect the REAL file type from content, not the filename
         source_ext = self.get_file_type(uploaded_file)
         if source_ext is None:
             return self.send_error_response({"error": "Could not detect file type"})
-
         if source_ext == target_ext:
             return self.send_error_response(
-                {"error": "Source and target format are the same"}
+                {"error": "File format and target format are the same"}
             )
 
-        converter = SUPPORTED_CONVERSIONS.get((source_ext, target_ext))
-        if converter is None:
-            return self.send_error_response(
-                {
-                    "error": f"Conversion from {source_ext} to {target_ext} is not supported"
-                }
-            )
-
+        file_name = self.get_file_name(uploaded_file)
         try:
-            result_bytes = converter(uploaded_file)
+            result_bytes = convert_image(uploaded_file, target_ext)
         except Exception as e:
             return self.send_error_response(
-                {"error": "Conversion failed", "detail": str(e)}
+                {"error": "An error occurred, please try again", "detail": str(e)}
             )
-        file_name = self.get_file_name(uploaded_file)
         return self.send_file_response(
             result_bytes,
             filename=f"{file_name}.{target_ext}",

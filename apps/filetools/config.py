@@ -1,26 +1,25 @@
-from apps.filetools.services import (
-    convert_jpg_to_png,
-    convert_jpg_to_webp,
-    convert_png_to_jpg,
-    convert_png_to_webp,
-    convert_webp_to_png,
-)
+from djchoices import ChoiceItem, DjangoChoices
 
-SUPPORTED_CONVERSIONS = {
-    ("jpg", "png"): convert_jpg_to_png,
-    ("jpeg", "png"): convert_jpg_to_png,
-    ("jpg", "webp"): convert_jpg_to_webp,
-    ("jpeg", "webp"): convert_jpg_to_webp,
-    ("png", "jpg"): convert_png_to_jpg,
-    ("png", "jpeg"): convert_png_to_jpg,
-    ("png", "webp"): convert_png_to_webp,
-    ("webp", "png"): convert_webp_to_png,
-}
+
+class ImageFormats(DjangoChoices):
+    jpg = ChoiceItem("jpg", "JPG")
+    jpeg = ChoiceItem("jpeg", "JPEG")
+    png = ChoiceItem("png", "PNG")
+    webp = ChoiceItem("webp", "WEBP")
+    bmp = ChoiceItem("bmp", "BMP")
+    tiff = ChoiceItem("tiff", "TIFF")
+    ico = ChoiceItem("ico", "ICO")
+
 
 CONTENT_TYPES = {
     "pdf": "application/pdf",
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "png": "image/png",
     "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
     "webp": "image/webp",
+    "bmp": "image/bmp",
+    "gif": "image/gif",
+    "tiff": "image/tiff",
+    "ico": "image/x-icon",
 }
