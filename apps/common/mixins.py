@@ -1,6 +1,9 @@
 # Create your views here.
+import io
 from contextlib import suppress
 
+import filetype
+from django.http import FileResponse
 from rest_framework import permissions, status
 from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.response import Response
@@ -25,6 +28,50 @@ class AuthAPIViewMixin:
 
     def get_user(self):
         return self.get_request().user
+
+    @staticmethod
+    def send_file_response(
+        file_stream,
+        filename,
+        content_type="application/octet-stream",
+        extra_headers=None,
+    ):
+        """
+        Standard way to return a downloadable file from any view.
+        file_stream: a file-like object (io.BytesIO, or anything with .read()) or raw bytes
+        filename: the name the browser will save the file as
+        content_type: MIME type — pass the correct one per file type (see note below)
+        extra_headers: optional dict of additional headers to set
+        """
+
+        if isinstance(file_stream, (bytes, bytearray)):
+            file_stream = io.BytesIO(file_stream)
+
+        response = FileResponse(
+            file_stream,
+            as_attachment=True,
+            filename=filename,
+            content_type=content_type,
+        )
+        if extra_headers:
+            for key, value in extra_headers.items():
+                response[key] = value
+        return response
+
+    def get_file_type(self, file_stream):
+        """
+        Detect the file type from the file stream
+        """
+        kind = filetype.guess(file_stream)
+        if kind is None:
+            return None
+        return kind.extension.lower()
+
+    def get_file_name(self, file_stream):
+        """
+        Get the file name from the file stream
+        """
+        return file_stream.name
 
     @staticmethod
     def send_response(

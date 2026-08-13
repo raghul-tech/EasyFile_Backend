@@ -487,59 +487,59 @@ def simple_serialize_instance(
     return parent_data
 
 
-class FileModelToURLField(serializers.Field):
-    """
-    Converts a given `FileUpload` instance to url directly.
-    Used only as a read only serializer.
-    """
+# class FileModelToURLField(serializers.Field):
+#     """
+#     Converts a given `FileUpload` instance to url directly.
+#     Used only as a read only serializer.
+#     """
 
-    def to_internal_value(self, data):
-        """Writeable method, not applicable."""
+#     def to_internal_value(self, data):
+#         """Writeable method, not applicable."""
 
-        raise NotImplementedError
+#         raise NotImplementedError
 
-    def to_representation(self, value):
-        """Return the url."""
+#     def to_representation(self, value):
+#         """Return the url."""
 
-        return value.file.url
-
-
-class BaseFilePathModelCreateSerializer(AppCreateModelSerializer):
-    """Serializer to create common file path serializer"""
-
-    class Meta(AppCreateModelSerializer.Meta):
-        fields = ["id", "file_path", "file_size"]
+#         return value.file.url
 
 
-def get_file_path_read_only_serializer(meta_model, extra_fields=None):
-    """
-    Creates a serializer for models that inherit from AbstractFilePathModel.
-    Initially includes file properties like file_name and file_url.
-    """
+# class BaseFilePathModelCreateSerializer(AppCreateModelSerializer):
+#     """Serializer to create common file path serializer"""
 
-    class _ReadSerializer(AppReadOnlyModelSerializer):
-        class Meta(AppReadOnlyModelSerializer.Meta):
-            model = meta_model
-            fields = [
-                "id",
-                "uuid",
-                "file_size",
-                "file_name",
-                "file_url",
-                "created",
-            ]
-            if extra_fields:
-                fields = fields + extra_fields
-
-    return _ReadSerializer
+#     class Meta(AppCreateModelSerializer.Meta):
+#         fields = ["id", "file_path", "file_size"]
 
 
-class BaseFilePathModelReadSerializer(AppSerializer):
-    """Serializer to get file path model details"""
+# def get_file_path_read_only_serializer(meta_model, extra_fields=None):
+#     """
+#     Creates a serializer for models that inherit from AbstractFilePathModel.
+#     Initially includes file properties like file_name and file_url.
+#     """
 
-    id = serializers.IntegerField()
-    uuid = serializers.UUIDField()
-    file_name = serializers.CharField()
-    file_size = serializers.CharField()
-    file_url = serializers.URLField()
-    created = serializers.DateTimeField()
+#     class _ReadSerializer(AppReadOnlyModelSerializer):
+#         class Meta(AppReadOnlyModelSerializer.Meta):
+#             model = meta_model
+#             fields = [
+#                 "id",
+#                 "uuid",
+#                 "file_size",
+#                 "file_name",
+#                 "file_url",
+#                 "created",
+#             ]
+#             if extra_fields:
+#                 fields = fields + extra_fields
+
+#     return _ReadSerializer
+
+
+# class BaseFilePathModelReadSerializer(AppSerializer):
+#     """Serializer to get file path model details"""
+
+#     id = serializers.IntegerField()
+#     uuid = serializers.UUIDField()
+#     file_name = serializers.CharField()
+#     file_size = serializers.CharField()
+#     file_url = serializers.URLField()
+#     created = serializers.DateTimeField()
