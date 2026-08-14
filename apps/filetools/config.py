@@ -35,3 +35,9 @@ class CompressLevels(DjangoChoices):
     low = ChoiceItem("low", "Low")
     medium = ChoiceItem("medium", "Medium")
     high = ChoiceItem("high", "High")
+
+
+class CompressLevelsQuality(DjangoChoices):
+    low = ChoiceItem(80, "Low")
+    medium = ChoiceItem(60, "Medium")
+    high = ChoiceItem(35, "High")

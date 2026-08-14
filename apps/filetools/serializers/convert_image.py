@@ -1,7 +1,12 @@
 from rest_framework import serializers
 
 from apps.common.serializers import AppSerializer
-from apps.filetools.config import CompressLevels, ImageFormats, ResizeUnits
+from apps.filetools.config import (
+    CompressLevels,
+    CompressLevelsQuality,
+    ImageFormats,
+    ResizeUnits,
+)
 
 
 class ConvertImageSerializer(AppSerializer):
@@ -87,6 +92,9 @@ class CompressImageSerializer(AppSerializer):
 
         return {
             "compression_levels": self.serialize_dj_choices(CompressLevels.choices),
+            "compression_levels_quality": self.serialize_dj_choices(
+                CompressLevelsQuality.choices
+            ),
             "quality_range": {"min": 1, "max": 95},
             "default_level": CompressLevels.medium,
         }

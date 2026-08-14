@@ -2,7 +2,12 @@ import io
 
 from PIL import Image, ImageOps, ImageSequence
 
-from apps.filetools.config import CompressLevels, ImageFormats, ResizeUnits
+from apps.filetools.config import (
+    CompressLevels,
+    CompressLevelsQuality,
+    ImageFormats,
+    ResizeUnits,
+)
 
 ICO_SIZES = [(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
 
@@ -177,12 +182,6 @@ def resize_image(uploaded_file, width, height, unit, maintain_aspect_ratio):
     return output.getvalue()
 
 
-LEVEL_TO_QUALITY = {
-    CompressLevels.low: 80,
-    CompressLevels.medium: 60,
-    CompressLevels.high: 35,
-}
-
 LEVEL_TO_PNG_COMPRESS = {
     CompressLevels.low: 6,
     CompressLevels.medium: 8,
@@ -204,7 +203,7 @@ def _resolve_quality(compression_level, quality):
 
     if quality is not None:
         return quality
-    return LEVEL_TO_QUALITY.get(compression_level, 60)
+    return CompressLevelsQuality.get(compression_level, 60)
 
 
 def compress_image(uploaded_file, compression_level="medium", quality=None):
