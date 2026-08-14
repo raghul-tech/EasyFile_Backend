@@ -63,3 +63,29 @@ class AppModelListAPIViewSet(AppAPIView, ListModelMixin, AppGenericViewSet):
     def get_meta_for_table_handler(self, *args, **kwargs):
 
         return self.send_response(data=self.get_meta_for_table())
+
+    def get_meta_for_table(self) -> dict:
+        """
+        Just an adaptor class for the `get_meta_for_table_handler`.
+        Overridden on the child classes to send data.
+        """
+
+        return {
+            "columns": self.get_table_columns(),
+            "filter_data": (
+                self.serializer_class(
+                    context=self.get_serializer_context()
+                ).get_filter_meta()
+                if self.serializer_class
+                else {}
+            ),
+            # "sort_by": self.get_sorting_options(),
+        }
+
+    def get_table_columns(self) -> dict:
+        """
+        Returns all the columns for the table in order. Got from the
+        preference of the user. Overridden in child.
+        """
+
+        return self.all_table_columns

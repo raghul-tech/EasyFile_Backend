@@ -1,0 +1,25 @@
+from djchoices import ChoiceItem, DjangoChoices
+
+
+class ImageFormats(DjangoChoices):
+    jpg = ChoiceItem("jpg", "JPG")
+    jpeg = ChoiceItem("jpeg", "JPEG")
+    png = ChoiceItem("png", "PNG")
+    webp = ChoiceItem("webp", "WEBP")
+    bmp = ChoiceItem("bmp", "BMP")
+    tiff = ChoiceItem("tiff", "TIFF")
+    ico = ChoiceItem("ico", "ICO")
+
+
+CONTENT_TYPES = {
+    "pdf": "application/pdf",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "webp": "image/webp",
+    "bmp": "image/bmp",
+    "gif": "image/gif",
+    "tiff": "image/tiff",
+    "ico": "image/x-icon",
+}
