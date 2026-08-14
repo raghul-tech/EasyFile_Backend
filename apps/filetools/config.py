@@ -29,3 +29,9 @@ class ResizeUnits(DjangoChoices):
 
     px = ChoiceItem("px", "Pixels")
     percent = ChoiceItem("percent", "Percentage")
+
+
+class CompressLevels(DjangoChoices):
+    low = ChoiceItem("low", "Low")
+    medium = ChoiceItem("medium", "Medium")
+    high = ChoiceItem("high", "High")
