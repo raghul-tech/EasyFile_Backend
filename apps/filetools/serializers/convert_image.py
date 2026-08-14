@@ -15,3 +15,10 @@ class ConvertImageSerializer(AppSerializer):
         """
 
         return value.lower().strip(".")
+
+    def get_filter_meta(self):
+        """Returns the filter metadata."""
+
+        return {
+            "target_ext": self.serialize_dj_choices(ImageFormats.choices),
+        }

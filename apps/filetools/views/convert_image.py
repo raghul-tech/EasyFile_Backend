@@ -37,3 +37,11 @@ class ConvertImageAPIView(NonAuthAPIViewMixin, AppAPIView):
             content_type=CONTENT_TYPES.get(target_ext, "application/octet-stream"),
             extra_headers={"X-Source-Ext": source_ext},
         )
+
+    def get(self, request):
+        """
+        Get the filter metadata for the convert image API.
+        """
+
+        serializer = self.serializer_class()
+        return self.send_response(serializer.get_filter_meta())

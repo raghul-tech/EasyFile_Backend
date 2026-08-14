@@ -107,35 +107,6 @@ class AppSerializer(CustomErrorMessagesMixin, Serializer):
 
         return {}
 
-
-class AppModelSerializer(AppSerializer, ModelSerializer):
-    """
-    Applications version of the ModelSerializer. There are separate serializers
-    defined for handling the read and write operations separately.
-
-    Note:
-        Never mix the `read` and `write` serializers, handle them separate.
-    """
-
-    class Meta:
-        pass
-
-    def serialize_choices(self, choices: list):
-        """
-        Given a list of choices like:
-            ['active', ...]
-
-        This will return the following:
-            [{'id': 'active', 'identity': 'Active'}, ...]
-
-        This will be convenient for the front end to integrate. Also
-        this is considered as a standard.
-        """
-
-        from apps.common.helpers import get_display_name_for_slug
-
-        return [{"id": _, "identity": get_display_name_for_slug(_)} for _ in choices]
-
     def serialize_dj_choices(self, choices):
         """
         Given a list of choices like:
@@ -149,6 +120,19 @@ class AppModelSerializer(AppSerializer, ModelSerializer):
         """
 
         return unpack_dj_choices(choices)
+
+
+class AppModelSerializer(AppSerializer, ModelSerializer):
+    """
+    Applications version of the ModelSerializer. There are separate serializers
+    defined for handling the read and write operations separately.
+
+    Note:
+        Never mix the `read` and `write` serializers, handle them separate.
+    """
+
+    class Meta:
+        pass
 
 
 class AppWriteOnlyModelSerializer(AppModelSerializer):
