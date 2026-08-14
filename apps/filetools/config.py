@@ -23,3 +23,9 @@ CONTENT_TYPES = {
     "tiff": "image/tiff",
     "ico": "image/x-icon",
 }
+
+
+class ResizeUnits(DjangoChoices):
+
+    px = ChoiceItem("px", "Pixels")
+    percent = ChoiceItem("percent", "Percentage")
