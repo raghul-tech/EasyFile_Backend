@@ -2,4 +2,5 @@
 from .compress_image import CompressImageAPIView
 from .compress_pdf import CompressPdfAPIView
 from .convert_image import ConvertImageAPIView
+from .excel_to_pdf import ExcelToPdfAPIView
 from .resize_image import ResizeImageAPIView

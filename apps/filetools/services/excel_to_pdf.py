@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import uuid
+from pathlib import Path
 
 SOFFICE_BINARY = "soffice.exe" if platform.system() == "Windows" else "soffice"
 
@@ -37,7 +38,7 @@ def convert_excel_to_pdf(uploaded_file):
 
     in_tmp = tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False)
     out_dir = tempfile.mkdtemp()
-    profile_dir = f"/tmp/lo_profile_{uuid.uuid4().hex}"
+    profile_dir = os.path.join(tempfile.gettempdir(), f"lo_profile_{uuid.uuid4().hex}")
 
     try:
         uploaded_file.seek(0)
@@ -45,13 +46,14 @@ def convert_excel_to_pdf(uploaded_file):
         in_tmp.close()
 
         filter_data = '{"SinglePageSheets":{"type":"boolean","value":"true"}}'
+        profile_uri = Path(profile_dir).as_uri()  # correctly formatted on any OS
 
         try:
             result = subprocess.run(
                 [
                     SOFFICE_BINARY,
                     "--headless",
-                    f"-env:UserInstallation=file://{profile_dir}",
+                    f"-env:UserInstallation={profile_uri}",
                     "--convert-to",
                     f"pdf:calc_pdf_Export:{filter_data}",
                     "--outdir",
