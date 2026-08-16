@@ -41,3 +41,10 @@ class CompressLevelsQuality(DjangoChoices):
     low = ChoiceItem(80, "Low")
     medium = ChoiceItem(60, "Medium")
     high = ChoiceItem(35, "High")
+
+
+GS_QUALITY_PRESETS = {
+    "low": "/prepress",
+    "medium": "/ebook",
+    "high": "/screen",
+}
