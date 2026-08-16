@@ -2,6 +2,7 @@ from django.urls import path
 
 from apps.filetools.views import (
     CompressImageAPIView,
+    CompressPdfAPIView,
     ConvertImageAPIView,
     ResizeImageAPIView,
 )
@@ -14,4 +15,5 @@ urlpatterns = [
     path(f"{APP_URL_PREFIX}/convert-img", ConvertImageAPIView.as_view()),
     path(f"{APP_URL_PREFIX}/resize-img", ResizeImageAPIView.as_view()),
     path(f"{APP_URL_PREFIX}/compress-img", CompressImageAPIView.as_view()),
+    path(f"{APP_URL_PREFIX}/compress-pdf", CompressPdfAPIView.as_view()),
 ]
