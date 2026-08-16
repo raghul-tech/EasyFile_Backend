@@ -23,3 +23,21 @@ CONTENT_TYPES = {
     "tiff": "image/tiff",
     "ico": "image/x-icon",
 }
+
+
+class ResizeUnits(DjangoChoices):
+
+    px = ChoiceItem("px", "Pixels")
+    percent = ChoiceItem("percent", "Percentage")
+
+
+class CompressLevels(DjangoChoices):
+    low = ChoiceItem("low", "Low")
+    medium = ChoiceItem("medium", "Medium")
+    high = ChoiceItem("high", "High")
+
+
+class CompressLevelsQuality(DjangoChoices):
+    low = ChoiceItem(80, "Low")
+    medium = ChoiceItem(60, "Medium")
+    high = ChoiceItem(35, "High")

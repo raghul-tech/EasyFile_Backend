@@ -1,0 +1,130 @@
+import io
+
+from PIL import Image, ImageOps, ImageSequence
+
+from apps.filetools.config import ResizeUnits
+
+
+def _compute_target_size(
+    orig_width, orig_height, width, height, unit, maintain_aspect_ratio
+):
+    """
+    Compute the target size for resizing an image.
+
+    Args:
+        orig_width: Original image width
+        orig_height: Original image height
+        width: Target width (can be None)
+        height: Target height (can be None)
+        unit: Unit of measurement ("percent" or "px")
+        maintain_aspect_ratio: Whether to maintain aspect ratio
+
+    Returns:
+        Tuple of (target_width, target_height) as integers
+    """
+
+    if unit == ResizeUnits.percent:
+        target_width = round(orig_width * (width / 100)) if width else None
+        target_height = round(orig_height * (height / 100)) if height else None
+    else:
+        target_width = width
+        target_height = height
+
+    if maintain_aspect_ratio:
+        if target_width and not target_height:
+            ratio = target_width / orig_width
+            target_height = max(1, round(orig_height * ratio))
+        elif target_height and not target_width:
+            ratio = target_height / orig_height
+            target_width = max(1, round(orig_width * ratio))
+        elif target_width and target_height:
+            # fit inside the given box, keep proportions
+            ratio = min(target_width / orig_width, target_height / orig_height)
+            target_width = max(1, round(orig_width * ratio))
+            target_height = max(1, round(orig_height * ratio))
+    else:
+        target_width = target_width or orig_width
+        target_height = target_height or orig_height
+
+    return max(1, int(target_width)), max(1, int(target_height))
+
+
+def _resize_frame(frame, size):
+    """
+    Resize a single frame of an animated image.
+
+    Args:
+        frame: PIL Image object representing a single frame
+        size: Target size as (width, height) tuple
+
+    Returns:
+        Resized PIL Image object
+    """
+
+    frame = ImageOps.exif_transpose(frame)
+    return frame.resize(size, Image.LANCZOS)
+
+
+def resize_image(uploaded_file, width, height, unit, maintain_aspect_ratio):
+    """
+    Resize an image to the specified dimensions.
+
+    Args:
+        uploaded_file: Uploaded file object
+        width: Target width (can be None)
+        height: Target height (can be None)
+        unit: Unit of measurement ("percent" or "px")
+        maintain_aspect_ratio: Whether to maintain aspect ratio
+
+    Returns:
+        BytesIO object containing the resized image
+    """
+
+    image = Image.open(uploaded_file)
+    fmt = (image.format or "PNG").upper()
+    orig_width, orig_height = image.size
+
+    target_size = _compute_target_size(
+        orig_width, orig_height, width, height, unit, maintain_aspect_ratio
+    )
+
+    output = io.BytesIO()
+
+    # animated formats: resize every frame, preserve animation
+    if fmt in ("GIF", "WEBP") and getattr(image, "is_animated", False):
+        frames = []
+        durations = []
+        for frame in ImageSequence.Iterator(image):
+            resized = _resize_frame(frame.convert("RGBA"), target_size)
+            frames.append(resized)
+            durations.append(frame.info.get("duration", 100))
+
+        save_kwargs = {
+            "format": fmt,
+            "save_all": True,
+            "append_images": frames[1:],
+            "duration": durations,
+            "loop": image.info.get("loop", 0),
+            "disposal": 2,
+        }
+        if fmt == "GIF":
+            frames[0] = frames[0].convert("P", palette=Image.ADAPTIVE)
+            frames[1:] = [f.convert("P", palette=Image.ADAPTIVE) for f in frames[1:]]
+        frames[0].save(output, **save_kwargs)
+        return output.getvalue()
+
+    # static image path
+    resized = _resize_frame(image, target_size)
+
+    if fmt == "JPEG" and resized.mode in ("RGBA", "P", "LA"):
+        resized = resized.convert("RGB")
+
+    save_kwargs = {}
+    if fmt == "JPEG":
+        save_kwargs["quality"] = 95
+        save_kwargs["optimize"] = True
+    elif fmt == "PNG":
+        save_kwargs["optimize"] = True
+
+    resized.save(output, format=fmt, **save_kwargs)
+    return output.getvalue()

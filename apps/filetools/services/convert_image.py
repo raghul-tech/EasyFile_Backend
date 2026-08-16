@@ -9,8 +9,14 @@ ICO_SIZES = [(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
 
 def convert_image(uploaded_file, target_format: str) -> bytes:
     """
-    target_format: any Pillow format name from FORMAT_MAP's values,
-    e.g. "PNG" | "JPEG" | "WEBP" | "BMP" | "TIFF" | "ICO"
+    Convert an image to the specified format.
+
+    Args:
+        uploaded_file: Uploaded file object
+        target_format: Target format (e.g., "PNG", "JPEG", "WEBP", "BMP", "TIFF", "ICO")
+
+    Returns:
+        BytesIO object containing the converted image
     """
 
     try:
@@ -38,6 +44,7 @@ def convert_image(uploaded_file, target_format: str) -> bytes:
     elif target_format == ImageFormats.jpeg or target_format == ImageFormats.jpg:
         save_kwargs["quality"] = 100
         save_kwargs["subsampling"] = 0
+        save_kwargs["format"] = "JPEG"
 
     elif target_format == ImageFormats.tiff:
         save_kwargs["compression"] = "tiff_lzw"
