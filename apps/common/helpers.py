@@ -21,6 +21,15 @@ def unpack_dj_choices(choices):
     return [{"id": key, "identity": str(value)} for key, value in choices]
 
 
+def unpack_single_dj_choice(djchoice, choice):
+    """Return value and corresponding label for that choice."""
+
+    return {
+        "id": djchoice.get_choice(choice).value,
+        "identity": djchoice.get_choice(choice).label,
+    }
+
+
 def validate_integer_length(length):
     """Validates the length of an integer."""
 
