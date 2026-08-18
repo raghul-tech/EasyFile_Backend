@@ -2,18 +2,12 @@ import os
 import uuid
 
 from celery.result import AsyncResult
-from django.conf import settings
 
 from apps.common.mixins import NonAuthAPIViewMixin
 from apps.common.views import AppAPIView
+from apps.filetools.config import UPLOAD_DIR
 from apps.filetools.serializers import ExcelToPdfSerializer
 from apps.filetools.tasks import convert_excel_to_pdf_task
-
-UPLOAD_DIR = os.path.join(
-    settings.MEDIA_ROOT,
-    "tmp",
-    "excel_to_pdf",
-)
 
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
