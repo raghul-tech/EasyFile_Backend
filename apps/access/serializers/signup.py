@@ -17,10 +17,12 @@ class SignupOTPSendSerializer(AppSerializer):
         Validate that the email doesn't already exist and passwords match.
         """
 
-        if User.objects.filter(email=attrs["email"]).exists():
+        email = attrs["email"].strip().lower()
+        if User.objects.filter(email=email).exists():
             raise serializers.ValidationError("Email already exists")
         if attrs["password"] != attrs["confirm_password"]:
             raise serializers.ValidationError("Passwords do not match")
+        attrs["email"] = email
         return attrs
 
 

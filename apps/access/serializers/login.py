@@ -32,7 +32,8 @@ class LoginValidateSerializer(AppSerializer):
     def validate(self, attrs):
         """Validate email and password"""
 
-        user = User.objects.filter(email=attrs["email"]).first()
+        email = attrs["email"].strip().lower()
+        user = User.objects.filter(email=email).first()
         if not user:
             raise serializers.ValidationError("User not found")
         if not user.check_password(attrs["password"]):
