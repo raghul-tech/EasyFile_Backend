@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -151,6 +152,8 @@ CACHES = {
     },
 }
 
+TIME_ZONE = "Asia/Kolkata"
+
 # REST Framework
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -236,3 +239,11 @@ GOOGLE_REDIRECT_URI = env("GOOGLE_REDIRECT_URI")
 
 # FE
 FRONTEND_REDIRECT_URL = env("FRONTEND_REDIRECT_URL")
+
+
+CELERY_BEAT_SCHEDULE = {
+    "cleanup-excel-uploads": {
+        "task": "apps.filetools.tasks.cleanup.cleanup_excel_uploads",
+        "schedule": crontab(hour=0, minute=0),
+    },
+}

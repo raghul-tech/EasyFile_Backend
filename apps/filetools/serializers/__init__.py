@@ -2,4 +2,5 @@
 from .compress_image import CompressImageSerializer
 from .compress_pdf import CompressPdfSerializer
 from .convert_image import ConvertImageSerializer
+from .excel_to_pdf import ExcelToPdfSerializer
 from .resize_image import ResizeImageSerializer
