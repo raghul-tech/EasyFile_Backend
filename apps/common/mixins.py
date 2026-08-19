@@ -132,9 +132,9 @@ class AuthAPIViewMixin:
             )
         raise MethodNotAllowed(method=self.get_request().method)
 
-    def partial_update(self, request, *args, **kwargs):
-        with suppress(AttributeError):
-            return self.get_app_response_schema(
-                super().partial_update(request, *args, **kwargs)
-            )
-        raise MethodNotAllowed(method=self.get_request().method)
+    # def partial_update(self, request, *args, **kwargs):
+    #     with suppress(AttributeError):
+    #         return self.get_app_response_schema(
+    #             super().partial_update(request, *args, **kwargs)
+    #         )
+    #     raise MethodNotAllowed(method=self.get_request().method)

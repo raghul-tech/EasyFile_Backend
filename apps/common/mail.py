@@ -64,4 +64,8 @@ def app_send_mail(
                     file_content,
                     "application/octet-stream",
                 )
-    return mail.send()
+    try:
+        return mail.send()
+    except Exception as e:
+        print(f"Error sending email: {e}")
+        return str(e)

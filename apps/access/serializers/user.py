@@ -32,6 +32,12 @@ class UserUpdateSerializer(AppUpdateModelSerializer):
 
         old_password = attrs.get("old_password", None)
         new_password = attrs.get("new_password", None)
+        phone_number = attrs.get("phone_number", None)
+        if phone_number:
+            if len(phone_number) != 10 and len(phone_number) != 12:
+                raise serializers.ValidationError(
+                    {"phone_number": "Phone number must be 10 or 12 digits"}
+                )
         if old_password and new_password:
             if old_password == new_password:
                 raise serializers.ValidationError(
