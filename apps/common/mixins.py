@@ -94,7 +94,7 @@ class AuthAPIViewMixin:
     ):
         return self.send_response(data, status_code, **kwargs)
 
-    def get_response_schema(self, response: Response, **kwargs):
+    def get_app_response_schema(self, response: Response, **kwargs):
         return self.send_response(
             data=response.data, status_code=response.status_code, **kwargs
         )

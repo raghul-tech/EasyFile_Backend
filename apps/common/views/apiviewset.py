@@ -1,6 +1,7 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from rest_framework.decorators import action
+from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.mixins import (
     CreateModelMixin,
     DestroyModelMixin,
@@ -15,7 +16,12 @@ from apps.common.views import AppAPIView
 
 
 class AppGenericViewSet(GenericViewSet):
-    pass
+    """
+    Base viewset for all API viewsets.
+    """
+
+    lookup_field = "uuid"
+    lookup_url_kwarg = "uuid"
 
 
 class AppModelCUDAPIViewSet(
@@ -33,7 +39,19 @@ class AppModelRetrieveAPIViewSet(AppAPIView, RetrieveModelMixin, AppGenericViewS
 
 
 class AppModelUpdateAPIViewSet(AppAPIView, UpdateModelMixin, AppGenericViewSet):
-    pass
+    """
+    Base viewset for update API viewsets.
+    """
+
+    def create(self, request, *args, **kwargs):
+        """Not Supported."""
+
+        raise MethodNotAllowed(request.method)
+
+    def destroy(self, request, *args, **kwargs):
+        """Not supported."""
+
+        raise MethodNotAllowed(request.method)
 
 
 class AppModelDestroyAPIViewSet(AppAPIView, DestroyModelMixin, AppGenericViewSet):
