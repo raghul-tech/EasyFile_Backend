@@ -3,6 +3,7 @@ from rest_framework.authtoken.models import Token
 
 from apps.access.config import UserRole
 from apps.access.models import User
+from apps.common.helpers import ChoiceDisplayField
 from apps.common.serializers import AppReadOnlyModelSerializer, AppSerializer
 
 
@@ -10,10 +11,27 @@ class BaseLoginSerializer(AppReadOnlyModelSerializer):
     """Base serializer for login response"""
 
     token = serializers.SerializerMethodField()
+    user_role = ChoiceDisplayField()
+    auth_provider = ChoiceDisplayField()
 
     class Meta(AppReadOnlyModelSerializer.Meta):
         model = User
-        fields = ["id", "uuid", "token", "email", "full_name", "username", "user_role"]
+        fields = [
+            "id",
+            "uuid",
+            "token",
+            "email",
+            "full_name",
+            "username",
+            "user_role",
+            "auth_provider",
+            "phone_number",
+            "email_verified",
+            "email_verified_at",
+            "last_login",
+            "is_active",
+            "is_deleted",
+        ]
 
     def get_token(self, obj):
         """Get or create token for the user"""

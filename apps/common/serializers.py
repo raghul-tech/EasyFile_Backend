@@ -312,12 +312,12 @@ class AppWriteOnlyModelSerializer(AppModelSerializer):
                 initial[k] = v.pk
 
             # not a model field
-            if not instance.__class__.get_model_field(k, None):
-                continue
+            # if not instance.__class__.get_model_field(k, None):
+            #     continue
 
-            # many-to-many
-            if instance.__class__.get_model_field(k).many_to_many:
-                initial[k] = getattr(instance, k).values_list("pk", flat=True)
+            # # many-to-many
+            # if instance.__class__.get_model_field(k).many_to_many:
+            #     initial[k] = getattr(instance, k).values_list("pk", flat=True)
 
             # if instance.__class__.get_model_field(k).__class__ == AppPhoneNumberField:
             #     initial[k] = getattr(instance, k).raw_input if getattr(instance, k) else None

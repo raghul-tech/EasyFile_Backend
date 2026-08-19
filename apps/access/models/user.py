@@ -87,7 +87,7 @@ class User(AbstractUser, AbstractBaseCMModel):
 
     email = models.EmailField(max_length=COMMON_CHAR_FIELD_MAX_LENGTH, unique=True)
     password = models.CharField(max_length=COMMON_CHAR_FIELD_MAX_LENGTH)
-    username = models.CharField(max_length=COMMON_CHAR_FIELD_MAX_LENGTH, unique=True)
+    username = models.CharField(max_length=COMMON_CHAR_FIELD_MAX_LENGTH)
     full_name = models.CharField(
         max_length=COMMON_CHAR_FIELD_MAX_LENGTH,
         **COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG,
@@ -124,3 +124,9 @@ class User(AbstractUser, AbstractBaseCMModel):
 
     def __str__(self):
         return self.email
+
+    def update_last_login(self):
+        """update last login"""
+
+        self.last_login = timezone.now()
+        self.save(update_fields=["last_login"])

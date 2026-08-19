@@ -66,6 +66,7 @@ class SignUpOTPVerifyAPIView(NonAuthAPIViewMixin, AppAPIView):
                 return self.send_error_response(
                     data=str(e), action_code="USER_CREATION_FAILED"
                 )
+            user.update_last_login()
             return self.send_response(
                 data=BaseLoginSerializer(user).data,
                 action_code="OTP_VERIFICATION_SUCCESS",

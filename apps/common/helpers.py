@@ -3,6 +3,7 @@ import secrets
 import string
 
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.core.cache import cache
 from django.core.cache.backends.base import DEFAULT_TIMEOUT
 from rest_framework import serializers
@@ -93,3 +94,20 @@ def validate_otp(identity, otp):
         cache.delete(key)
         return True
     return False
+
+
+class ChoiceDisplayField(serializers.Field):
+    """Serializer field to represent choice field as {id: value, label: display}"""
+
+    def to_representation(self, value):
+        """Method to represent choice field as {id: value, label: display}"""
+
+        if value in (None, "", []):
+            return None if value in (None, "") else []
+        model = self.parent.Meta.model
+        model_field = model._meta.get_field(self.field_name)
+        if isinstance(model_field, ArrayField):
+            choices = dict(model_field.base_field.choices)
+            return [{"id": item, "identity": choices.get(item, item)} for item in value]
+        choices = dict(model_field.choices)
+        return {"id": value, "identity": choices.get(value, value)}

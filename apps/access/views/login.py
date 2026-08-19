@@ -24,6 +24,7 @@ class LoginAPIView(NonAuthAPIViewMixin, AppAPIView):
 
         serializer = self.get_valid_serializer()
         user = serializer.validated_data.get("user")
+        user.update_last_login()
         return self.send_response(BaseLoginSerializer(user).data)
 
 
@@ -104,7 +105,7 @@ class GoogleCallbackAPIView(NonAuthAPIViewMixin, AppAPIView):
                     user.auth_provider = UserAuthProvider.google
                     user.save()
             else:
-                user, _ = User.objects.create_user(
+                user = User.objects.create_user(
                     email=email,
                     full_name=f"{first_name} {last_name}",
                     google_id=google_id,
@@ -130,7 +131,11 @@ class GoogleExchangeAPIView(NonAuthAPIViewMixin, AppAPIView):
         if not user_id:
             return self.send_error_response({"error": "Invalid or expired code"})
         cache.delete(f"oauth_exchange:{google_id}")
-        user = User.objects.get(id=user_id)
+        try:
+            user = User.objects.get(id=user_id)
+        except Exception:
+            return self.send_error_response("user does not exists")
+        user.update_last_login()
         return self.send_response(
             BaseLoginSerializer(user).data, action_code="GOOGLE_OAUTH_SUCCESS"
         )
