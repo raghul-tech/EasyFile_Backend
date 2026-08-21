@@ -133,9 +133,9 @@ class GoogleExchangeAPIView(NonAuthAPIViewMixin, AppAPIView):
         cache.delete(f"oauth_exchange:{google_id}")
         try:
             user = User.objects.get(id=user_id)
+            user.update_last_login()
         except Exception:
             return self.send_error_response("user does not exists")
-        user.update_last_login()
         return self.send_response(
             BaseLoginSerializer(user).data, action_code="GOOGLE_OAUTH_SUCCESS"
         )
