@@ -103,6 +103,7 @@ class User(AbstractUser, AbstractBaseCMModel):
     )
     is_active = models.BooleanField(default=True)
     is_deleted = models.BooleanField(default=False)
+    deleted_at = models.DateTimeField(**COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG)
     is_staff = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
     last_login = models.DateTimeField(**COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG)
@@ -113,7 +114,6 @@ class User(AbstractUser, AbstractBaseCMModel):
     )
     google_id = models.CharField(
         max_length=COMMON_CHAR_FIELD_MAX_LENGTH,
-        unique=True,
         **COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG,
     )
     email_verified = models.BooleanField(default=False)
@@ -130,3 +130,13 @@ class User(AbstractUser, AbstractBaseCMModel):
 
         self.last_login = timezone.now()
         self.save(update_fields=["last_login"])
+
+    def soft_delete(self):
+        """Soft delete the user and free up the email"""
+
+        self.is_deleted = True
+        self.deleted_at = timezone.now()
+        self.is_active = False
+        # Free up the email for new users
+        self.email = f"{self.email}.deleted.{timezone.now().timestamp()}"
+        self.save(update_fields=["is_deleted", "deleted_at", "is_active", "email"])

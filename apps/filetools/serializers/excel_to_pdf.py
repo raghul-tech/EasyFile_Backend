@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.common.celery_health import is_celery_available
+from apps.common.helpers import check_file_size
 from apps.common.serializers import AppSerializer
 
 
@@ -9,7 +10,7 @@ class ExcelToPdfSerializer(AppSerializer):
     Serializer for converting Excel files to PDF.
     """
 
-    file = serializers.FileField()
+    file = serializers.FileField(validators=[check_file_size])
 
     def validate(self, attrs):
         """

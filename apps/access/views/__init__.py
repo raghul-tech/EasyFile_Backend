@@ -8,4 +8,4 @@ from .login import (
     LogoutAPIView,
 )
 from .signup import SignUpOTPSendAPIView, SignUpOTPVerifyAPIView
-from .user import UserUpdateAPIViewSet
+from .user import UserDestroyAPIView, UserUpdateAPIViewSet

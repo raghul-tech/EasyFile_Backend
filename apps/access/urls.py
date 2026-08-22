@@ -9,6 +9,7 @@ from apps.access.views import (
     LogoutAPIView,
     SignUpOTPSendAPIView,
     SignUpOTPVerifyAPIView,
+    UserDestroyAPIView,
     UserUpdateAPIViewSet,
 )
 from apps.common.router import AppSimpleRouter
@@ -29,4 +30,5 @@ urlpatterns = [
     path(f"{APP_URL_PREFIX}/google/callback", GoogleCallbackAPIView.as_view()),
     path(f"{APP_URL_PREFIX}/google/exchange", GoogleExchangeAPIView.as_view()),
     path(f"{APP_URL_PREFIX}/base-info", BaseInfoAPIView.as_view()),
+    path(f"{APP_URL_PREFIX}/user/delete", UserDestroyAPIView.as_view()),
 ] + router.urls

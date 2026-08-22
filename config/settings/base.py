@@ -36,6 +36,7 @@ ALLOWED_HOSTS = ["localhost", "0.0.0.0", "127.0.0.1"]
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    "https://easy-file-staging.netlify.app",
 ]
 
 # CSRF_TRUSTED_ORIGINS = [
@@ -240,6 +241,8 @@ GOOGLE_REDIRECT_URI = env("GOOGLE_REDIRECT_URI")
 # FE
 FRONTEND_REDIRECT_URL = env("FRONTEND_REDIRECT_URL")
 
+# File size limits
+MAX_FILE_SIZE = env.int("MAX_FILE_SIZE", default=10)  # 10MB
 
 CELERY_BEAT_SCHEDULE = {
     "cleanup-excel-uploads": {
