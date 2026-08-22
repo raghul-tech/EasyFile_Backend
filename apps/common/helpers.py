@@ -111,3 +111,13 @@ class ChoiceDisplayField(serializers.Field):
             return [{"id": item, "identity": choices.get(item, item)} for item in value]
         choices = dict(model_field.choices)
         return {"id": value, "identity": choices.get(value, value)}
+
+
+def check_file_size(file):
+    """Check if the file size is within the allowed limit."""
+
+    size = settings.MAX_FILE_SIZE
+    max_size = size * 1024 * 1024  # Convert MB to bytes
+    if file.size > max_size:
+        raise serializers.ValidationError(f"File size must be less than {size} MB.")
+    return file

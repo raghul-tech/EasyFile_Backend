@@ -1,12 +1,13 @@
 from rest_framework import serializers
 
+from apps.common.helpers import check_file_size
 from apps.common.serializers import AppSerializer
 from apps.filetools.config import ImageFormats
 
 
 class ConvertImageSerializer(AppSerializer):
 
-    file = serializers.FileField()
+    file = serializers.FileField(validators=[check_file_size])
     target_ext = serializers.ChoiceField(choices=ImageFormats.choices)
 
     def validate_target_ext(self, value):
