@@ -11,7 +11,9 @@ class UserUpdateSerializer(AppUpdateModelSerializer):
 
     username = serializers.CharField(required=False)
     full_name = serializers.CharField(required=False)
-    phone_number = serializers.CharField(required=False)
+    phone_number = serializers.CharField(
+        required=False, allow_blank=True, allow_null=True
+    )
     old_password = serializers.CharField(write_only=True, required=False)
     new_password = serializers.CharField(write_only=True, required=False)
 

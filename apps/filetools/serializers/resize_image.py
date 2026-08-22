@@ -1,12 +1,13 @@
 from rest_framework import serializers
 
+from apps.common.helpers import check_file_size
 from apps.common.serializers import AppSerializer
 from apps.filetools.config import ResizeUnits
 
 
 class ResizeImageSerializer(AppSerializer):
 
-    file = serializers.FileField()
+    file = serializers.FileField(validators=[check_file_size])
     unit = serializers.ChoiceField(choices=ResizeUnits.choices, default=ResizeUnits.px)
     width = serializers.FloatField(required=False, min_value=0.01)
     height = serializers.FloatField(required=False, min_value=0.01)

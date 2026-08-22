@@ -236,6 +236,8 @@ GOOGLE_REDIRECT_URI = env("GOOGLE_REDIRECT_URI")
 # FE
 FRONTEND_REDIRECT_URL = env("FRONTEND_REDIRECT_URL")
 
+# File size limits
+MAX_FILE_SIZE = env.int("MAX_FILE_SIZE", default=10)  # 10MB
 
 CELERY_BEAT_SCHEDULE = {
     "cleanup-excel-uploads": {
