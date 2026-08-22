@@ -24,13 +24,12 @@ class UserDestroyAPIView(AppAPIView):
 
         user = self.get_user()
         if not user.is_deleted:
-            user.is_deleted = True
-            user.save()
+            user.soft_delete()
             if request.auth:
                 request.auth.delete()
             return self.send_response(
                 {"message": "User deleted successfully"}, action_code="USER_DELETED"
             )
-        return self.send_response(
+        return self.send_error_response(
             {"message": "User already deleted"}, action_code="USER_ALREADY_DELETED"
         )
