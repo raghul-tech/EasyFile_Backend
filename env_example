@@ -43,3 +43,9 @@ GOOGLE_REDIRECT_URI=
 
 #FE
 FRONTEND_REDIRECT_URL=
+
+#FILE CONFIG
+MAX_FILE_SIZE=10
+
+# BRAND_LOGO_URL
+BRAND_LOGO_URL=https://easy-file-staging.netlify.app/_next/image?url=%2Feasyfile-brand.png&w=256&q=75

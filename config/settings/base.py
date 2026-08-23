@@ -245,3 +245,6 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": crontab(hour=0, minute=0),
     },
 }
+
+# Brand logo URL
+BRAND_LOGO_URL = env("BRAND_LOGO_URL", default="")
