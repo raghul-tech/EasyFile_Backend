@@ -103,9 +103,11 @@ def compress_image(uploaded_file, compression_level="medium", quality=None):
         compress_level = LEVEL_TO_PNG_COMPRESS.get(compression_level, 8)
         save_kwargs.update(optimize=True, compress_level=compress_level)
         if compression_level == CompressLevels.high and image.mode in ("RGB", "RGBA"):
-            has_alpha = image.mode == "RGBA"
-            image = image.convert("RGBA") if has_alpha else image.convert("RGB")
-            image = image.quantize(colors=256, method=Image.MEDIANCUT)
+            if image.mode == "RGBA":
+                image = image.quantize(colors=256, method=Image.FASTOCTREE)
+            else:
+                image = image.convert("RGB")
+                image = image.quantize(colors=256, method=Image.MEDIANCUT)
     elif fmt == "BMP":
         pass
     else:

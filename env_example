@@ -3,6 +3,12 @@ ENVIRONMENT=development
 
 #DJANGO
 DJANGO_SECRET_KEY=
+DJANGO_ADMIN_URL='django-admin/'
+DJANGO_ALLOWED_HOSTS=*
+
+
+#CORS
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 
 #DB
 DATABASE_HOST=localhost
@@ -37,3 +43,9 @@ GOOGLE_REDIRECT_URI=
 
 #FE
 FRONTEND_REDIRECT_URL=
+
+#FILE CONFIG
+MAX_FILE_SIZE=10
+
+# BRAND_LOGO_URL
+BRAND_LOGO_URL=https://easy-file-staging.netlify.app/_next/image?url=%2Feasyfile-brand.png&w=256&q=75
