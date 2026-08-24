@@ -2,6 +2,9 @@ from django.urls import path
 
 from apps.access.views import (
     BaseInfoAPIView,
+    ForgetPasswordResetAPIView,
+    ForgetPasswordSendOTPAPIView,
+    ForgetPasswordVerifyOTPAPIView,
     GoogleCallbackAPIView,
     GoogleExchangeAPIView,
     GoogleLoginURLAPIView,
@@ -31,4 +34,15 @@ urlpatterns = [
     path(f"{APP_URL_PREFIX}/google/exchange", GoogleExchangeAPIView.as_view()),
     path(f"{APP_URL_PREFIX}/base-info", BaseInfoAPIView.as_view()),
     path(f"{APP_URL_PREFIX}/user/delete", UserDestroyAPIView.as_view()),
+    path(
+        f"{APP_URL_PREFIX}/forget-password/otp/send",
+        ForgetPasswordSendOTPAPIView.as_view(),
+    ),
+    path(
+        f"{APP_URL_PREFIX}/forget-password/otp/verify",
+        ForgetPasswordVerifyOTPAPIView.as_view(),
+    ),
+    path(
+        f"{APP_URL_PREFIX}/forget-password/reset", ForgetPasswordResetAPIView.as_view()
+    ),
 ] + router.urls
