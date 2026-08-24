@@ -10,7 +10,7 @@ from rest_framework import serializers
 
 
 def random_n_token(n=10):
-    """Geneerate a random token with n length."""
+    """Generate a random token with n length."""
 
     allowed_characters = string.ascii_letters + string.digits
     return "".join(secrets.choice(allowed_characters) for _ in range(n))
@@ -121,3 +121,30 @@ def check_file_size(file):
     if file.size > max_size:
         raise serializers.ValidationError(f"File size must be less than {size} MB.")
     return file
+
+
+def generate_reset_token(user):
+    """
+    Generate a secure password reset token
+    """
+
+    cache_key = f"reset_token_{user.uuid}"
+    cache.delete(cache_key)
+
+    token = secrets.token_urlsafe(32)
+    cache.set(cache_key, token, timeout=600)  # 10 minutes
+    return token
+
+
+def validate_reset_token(user, reset_token):
+    """
+    Validates the provided password reset token
+    """
+
+    cache_key = f"reset_token_{user.uuid}"
+    cached_token = cache.get(cache_key)
+
+    if not cached_token or cached_token != reset_token:
+        return False
+    cache.delete(cache_key)
+    return True
