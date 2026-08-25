@@ -1,43 +1,87 @@
 services:
+
   web:
-    container_name: easyfile
+    container_name: easyfile_web
+
     build:
-      context: .
-      dockerfile: Dockerfile-app
+      context: ../..
+      dockerfile: docker/deployment/dockerfiles/Dockerfile-app
+
     restart: unless-stopped
+
     env_file:
-      - .env
+      - ../../.env
+
     volumes:
       - shared_tmp:/app/media/tmp
+      - static_files:/app/staticfiles
+
     depends_on:
       - redis
+
     ports:
       - "8000:8000"
 
+    networks:
+      - easyfile_network
+
+
   redis:
     container_name: easyfile_redis
+
     image: redis:7-alpine
+
     restart: unless-stopped
-    # NOT exposed to the host/internet — only reachable by other
-    # containers on the internal Docker network via the "redis" hostname
+
+    command: redis-server --appendonly yes
+
     volumes:
       - redis_data:/data
 
+    networks:
+      - easyfile_network
+
+
   supervisor:
     container_name: easyfile_supervisor
+
     build:
-      context: .
-      dockerfile: Dockerfile-app
+      context: ../..
+      dockerfile: docker/deployment/dockerfiles/Dockerfile-app
+
     restart: unless-stopped
-    command: /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+
+    command:
+      - /usr/bin/supervisord
+      - -c
+      - /etc/supervisor/conf.d/supervisord.conf
+
     env_file:
-      - .env
+      - ../../.env
+
     volumes:
       - shared_tmp:/app/media/tmp
+
     depends_on:
       - redis
-    # no "ports:" — celery worker/beat never need to be reached from outside
+
+    networks:
+      - easyfile_network
+
 
 volumes:
+
   redis_data:
+    driver: local
+
   shared_tmp:
+    driver: local
+
+  static_files:
+    driver: local
+
+
+networks:
+
+  easyfile_network:
+    driver: bridge
