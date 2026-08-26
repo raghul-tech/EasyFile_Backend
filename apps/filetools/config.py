@@ -3,10 +3,16 @@ import os
 from django.conf import settings
 from djchoices import ChoiceItem, DjangoChoices
 
-UPLOAD_DIR = os.path.join(
+EXCEL_TO_PDF_DIR = os.path.join(
     settings.MEDIA_ROOT,
     "tmp",
     "excel_to_pdf",
+)
+
+COMPRESS_PDF_DIR = os.path.join(
+    settings.MEDIA_ROOT,
+    "tmp",
+    "compress_pdf",
 )
 
 

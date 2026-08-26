@@ -3,16 +3,18 @@ import time
 
 from celery import shared_task
 
-from apps.filetools.config import UPLOAD_DIR
+from apps.filetools.config import COMPRESS_PDF_DIR, EXCEL_TO_PDF_DIR
 
-CLEANUP_AFTER = 24 * 60 * 60  # 24 hours
+CLEANUP_AFTER = 20 * 60  # 20 minutes
 
 
-@shared_task
-def cleanup_excel_uploads():
-    """Delete Excel upload files older than 24 hours."""
+def cleanup_directory(directory):
+    """
+    Delete files older than CLEANUP_AFTER seconds
+    from the given directory.
+    """
 
-    if not os.path.exists(UPLOAD_DIR):
+    if not os.path.exists(directory):
         return {
             "deleted": 0,
             "failed": 0,
@@ -22,9 +24,10 @@ def cleanup_excel_uploads():
     deleted_count = 0
     failed_count = 0
 
-    for filename in os.listdir(UPLOAD_DIR):
-        file_path = os.path.join(UPLOAD_DIR, filename)
+    for filename in os.listdir(directory):
+        file_path = os.path.join(directory, filename)
 
+        # Ignore directories.
         if not os.path.isfile(file_path):
             continue
 
@@ -36,11 +39,24 @@ def cleanup_excel_uploads():
                 deleted_count += 1
 
         except (FileNotFoundError, PermissionError):
-            # File may have been deleted or is currently being used.
+            # File may have already been deleted or is currently in use.
             failed_count += 1
-            continue
 
     return {
         "deleted": deleted_count,
         "failed": failed_count,
     }
+
+
+@shared_task
+def cleanup_excel_uploads():
+    """Delete Excel conversion files older than 20 minutes."""
+
+    return cleanup_directory(EXCEL_TO_PDF_DIR)
+
+
+@shared_task
+def cleanup_compress_pdfs():
+    """Delete PDF compression files older than 20 minutes."""
+
+    return cleanup_directory(COMPRESS_PDF_DIR)

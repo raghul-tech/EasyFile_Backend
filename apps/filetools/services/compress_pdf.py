@@ -1,9 +1,9 @@
 import os
 import platform
 import subprocess
-import tempfile
+import uuid
 
-from apps.filetools.config import GS_QUALITY_PRESETS
+from apps.filetools.config import COMPRESS_PDF_DIR, GS_QUALITY_PRESETS
 
 GS_BINARY = "gswin64c" if platform.system() == "Windows" else "gs"
 
@@ -24,6 +24,8 @@ def compress_pdf(uploaded_file, compression_level="medium"):
     """
     Compress a PDF file using Ghostscript.
 
+    All temporary files are created inside COMPRESS_PDF_DIR.
+
     Args:
         uploaded_file: The uploaded PDF file
         compression_level: The compression level (low, medium, high)
@@ -32,15 +34,32 @@ def compress_pdf(uploaded_file, compression_level="medium"):
         The compressed PDF as bytes
     """
 
-    preset = GS_QUALITY_PRESETS.get(compression_level, "/ebook")
+    preset = GS_QUALITY_PRESETS.get(
+        compression_level,
+        "/ebook",
+    )
 
-    in_tmp = tempfile.NamedTemporaryFile(suffix=".pdf", delete=False)
-    out_path = in_tmp.name + "_out.pdf"
+    os.makedirs(COMPRESS_PDF_DIR, exist_ok=True)
+
+    job_id = uuid.uuid4().hex
+
+    input_path = os.path.join(
+        COMPRESS_PDF_DIR,
+        f"{job_id}.pdf",
+    )
+
+    output_path = os.path.join(
+        COMPRESS_PDF_DIR,
+        f"{job_id}_compressed.pdf",
+    )
 
     try:
+        # Save uploaded PDF inside COMPRESS_PDF_DIR.
         uploaded_file.seek(0)
-        in_tmp.write(uploaded_file.read())
-        in_tmp.close()
+
+        with open(input_path, "wb") as input_file:
+            for chunk in uploaded_file.chunks():
+                input_file.write(chunk)
 
         try:
             result = subprocess.run(
@@ -53,12 +72,14 @@ def compress_pdf(uploaded_file, compression_level="medium"):
                     "-dQUIET",
                     "-dBATCH",
                     "-dSAFER",
-                    f"-sOutputFile={out_path}",
-                    in_tmp.name,
+                    f"-sOutputFile={output_path}",
+                    input_path,
                 ],
                 capture_output=True,
                 timeout=60,
+                check=False,
             )
+
         except FileNotFoundError:
             raise GhostscriptNotFoundError(
                 f"Ghostscript binary '{GS_BINARY}' not found on PATH"
@@ -66,18 +87,21 @@ def compress_pdf(uploaded_file, compression_level="medium"):
 
         if result.returncode != 0:
             raise UnsupportedPdfError(
-                f"Ghostscript failed to process this PDF: "
+                "Ghostscript failed to process this PDF: "
                 f"{result.stderr.decode(errors='ignore')[:300]}"
             )
 
-        if not os.path.exists(out_path) or os.path.getsize(out_path) == 0:
+        if not os.path.exists(output_path) or os.path.getsize(output_path) == 0:
             raise UnsupportedPdfError("Ghostscript produced an empty output file")
 
-        with open(out_path, "rb") as f:
-            return f.read()
+        with open(output_path, "rb") as output_file:
+            return output_file.read()
 
     finally:
-        if os.path.exists(in_tmp.name):
-            os.unlink(in_tmp.name)
-        if os.path.exists(out_path):
-            os.unlink(out_path)
+        # Delete uploaded PDF.
+        if os.path.exists(input_path):
+            os.unlink(input_path)
+
+        # Delete compressed PDF.
+        if os.path.exists(output_path):
+            os.unlink(output_path)

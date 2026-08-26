@@ -5,11 +5,11 @@ from celery.result import AsyncResult
 
 from apps.common.mixins import NonAuthAPIViewMixin
 from apps.common.views import AppAPIView
-from apps.filetools.config import UPLOAD_DIR
+from apps.filetools.config import EXCEL_TO_PDF_DIR
 from apps.filetools.serializers import ExcelToPdfSerializer
 from apps.filetools.tasks import convert_excel_to_pdf_task
 
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+os.makedirs(EXCEL_TO_PDF_DIR, exist_ok=True)
 
 
 class ExcelToPdfAPIView(NonAuthAPIViewMixin, AppAPIView):
@@ -32,7 +32,7 @@ class ExcelToPdfAPIView(NonAuthAPIViewMixin, AppAPIView):
         job_id = uuid.uuid4().hex
 
         input_path = os.path.join(
-            UPLOAD_DIR,
+            EXCEL_TO_PDF_DIR,
             f"{job_id}{extension}",
         )
 
