@@ -1,0 +1,89 @@
+services:
+
+  web:
+    container_name: easyfile_web
+
+    build:
+      context: ../..
+      dockerfile: ./docker/deployment/dockerfiles/Dockerfile-app
+
+    restart: unless-stopped
+
+    env_file:
+      - ../../.env
+
+    working_dir: /app
+
+    environment:
+      PYTHONPATH: /app
+
+    volumes:
+      - ../../:/app
+
+    depends_on:
+      - redis
+
+    ports:
+      - "8000:8000"
+
+    networks:
+      - easyfile_network
+
+
+  redis:
+    container_name: easyfile_redis
+
+    image: redis:7-alpine
+
+    restart: unless-stopped
+
+    command: redis-server --appendonly yes
+
+    volumes:
+      - redis_data:/data
+
+    networks:
+      - easyfile_network
+
+
+  supervisor:
+    container_name: easyfile_supervisor
+
+    build:
+      context: ../..
+      dockerfile: ./docker/deployment/dockerfiles/Dockerfile-app
+
+    restart: unless-stopped
+
+    working_dir: /app
+
+    environment:
+      PYTHONPATH: /app
+
+    command:
+      - /usr/bin/supervisord
+      - -c
+      - /etc/supervisor/conf.d/supervisord.conf
+
+    env_file:
+      - ../../.env
+
+    volumes:
+      - ../../:/app
+
+    depends_on:
+      - redis
+
+    networks:
+      - easyfile_network
+
+
+volumes:
+
+  redis_data:
+
+
+networks:
+
+  easyfile_network:
+    driver: bridge

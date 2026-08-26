@@ -1,0 +1,54 @@
+﻿# General
+requests==2.32.5
+phonenumbers==9.0.18
+gunicorn==23.0.0
+setuptools==80.9.0
+
+# Django
+Django==5.1
+django-cors-headers==4.7.0
+django-environ==0.11.2
+django-crontab==0.7.1
+django-phonenumber-field==8.1.0
+django-filter==25.1
+django-choices==2.0.0
+django-storages==1.14.4
+django-extensions==4.1
+django-redis==6.0.0
+
+# Restframework
+djangorestframework==3.15.2
+djangorestframework-simplejwt==5.5.0
+
+# DB
+psycopg2-binary==2.9.9
+
+# Celery
+celery==5.3.6
+django-celery-beat==2.8.1
+flower==2.0.1
+
+# s3
+boto3==1.39.2
+botocore==1.39.2
+
+# Email Service
+django-anymail[brevo]==10.3
+
+# Cache
+redis==8.1.0
+
+# Google OAuth
+google-auth==2.48.0
+
+# filetype
+filetype==1.2.0
+
+# Pillow
+Pillow==11.3.0
+
+# openpyxl
+openpyxl==3.1.5
+
+# API documentation
+drf-spectacular==0.29.0

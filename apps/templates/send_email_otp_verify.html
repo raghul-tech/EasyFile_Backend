@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your EasyFile Verification Code</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f5f7; font-family: 'Segoe UI', Arial, Helvetica, sans-serif;">
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f5f7; padding: 40px 0;">
+    <tr>
+      <td align="center">
+
+        <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="background-color:#ffffff; border-radius: 12px; overflow:hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.06);">
+
+          <!-- Header / Brand Banner -->
+          <tr>
+            <td align="center" style="padding:0; line-height:0; font-size:0;">
+              <img
+                src="{{ brand_logo_url }}"
+                alt="EasyFile"
+                width="290"
+                height="auto"
+                style="display:block; width:100%; max-width:290px; height:auto;"
+              >
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding: 36px 40px 20px 40px;">
+              <p style="margin:0 0 8px 0; font-size: 15px; color:#111827;">Hi {{ full_name }},</p>
+              <h1 style="margin:0 0 16px 0; font-size: 20px; color:#111827; font-weight:700;">Verify your email address</h1>
+              <p style="margin:0 0 28px 0; font-size: 14px; line-height: 22px; color:#4b5563;">
+                Use the code below to verify your email and complete your sign-up on EasyFile. This code is valid for the next <strong>5 minutes</strong>.
+              </p>
+            </td>
+          </tr>
+
+          <!-- OTP Box -->
+          <tr>
+            <td align="center" style="padding: 0 40px 28px 40px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" style="background-color:#f4f5ff; border: 1px solid #e0e3ff; border-radius: 10px; width:100%;">
+                <tr>
+                  <td align="center" style="padding: 22px 16px;">
+                    <span style="font-size: 32px; font-weight: 700; letter-spacing: 10px; color:#4f46e5;">{{ otp }}</span>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin: 12px 0 0 0; font-size: 13px; color:#9ca3af;">
+                This code expires <strong>5 minutes</strong> after it was sent.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Security note -->
+          <tr>
+            <td style="padding: 0 40px 32px 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fffbeb; border: 1px solid #fde68a; border-radius: 8px;">
+                <tr>
+                  <td style="padding: 14px 16px; font-size: 13px; line-height: 20px; color:#92400e;">
+                    Didn't request this code? You can safely ignore this email — no changes will be made to your account.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Divider -->
+          <tr>
+            <td style="padding: 0 40px;">
+              <hr style="border:none; border-top:1px solid #e5e7eb; margin:0;">
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="padding: 24px 40px 32px 40px;">
+              <p style="margin:0 0 4px 0; font-size: 12px; color:#9ca3af;">
+                Sent by EasyFile — free file tools, no signup required to use them.
+              </p>
+              <p style="margin:0; font-size: 12px; color:#9ca3af;">
+                &copy; {% now "Y" %} EasyFile. All rights reserved.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>
