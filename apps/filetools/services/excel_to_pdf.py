@@ -2,7 +2,6 @@ import os
 import platform
 import shutil
 import subprocess
-import tempfile
 import uuid
 from pathlib import Path
 
@@ -10,7 +9,11 @@ from openpyxl import load_workbook
 from openpyxl.styles import Alignment
 from openpyxl.worksheet.page import PageMargins
 
+from apps.filetools.config import EXCEL_TO_PDF_DIR
+
 SOFFICE_BINARY = "soffice.exe" if platform.system() == "Windows" else "soffice"
+
+os.makedirs(EXCEL_TO_PDF_DIR, exist_ok=True)
 
 
 class ExcelToPdfError(Exception):
@@ -86,8 +89,8 @@ def prepare_excel_for_pdf(input_path):
         worksheet.print_area = f"A1:{cell_coordinate}"
 
     output_path = os.path.join(
-        tempfile.gettempdir(),
-        f"easyfile_{uuid.uuid4().hex}.xlsx",
+        EXCEL_TO_PDF_DIR,
+        f"prepared_{uuid.uuid4().hex}.xlsx",
     )
 
     workbook.save(output_path)
@@ -98,8 +101,12 @@ def prepare_excel_for_pdf(input_path):
 def convert_excel_to_pdf(input_path):
 
     prepared_excel = None
-    output_dir = tempfile.mkdtemp(prefix="easyfile_pdf_")
-    profile_dir = tempfile.mkdtemp(prefix="easyfile_lo_")
+    profile_dir = os.path.join(
+        EXCEL_TO_PDF_DIR,
+        f"lo_profile_{uuid.uuid4().hex}",
+    )
+    os.makedirs(EXCEL_TO_PDF_DIR, exist_ok=True)
+    os.makedirs(profile_dir, exist_ok=True)
 
     try:
         prepared_excel = prepare_excel_for_pdf(input_path)
@@ -114,7 +121,7 @@ def convert_excel_to_pdf(input_path):
                 "--convert-to",
                 "pdf",
                 "--outdir",
-                output_dir,
+                EXCEL_TO_PDF_DIR,
                 prepared_excel,
             ],
             capture_output=True,
@@ -129,7 +136,7 @@ def convert_excel_to_pdf(input_path):
             raise ExcelToPdfError(f"LibreOffice conversion failed: " f"{stderr[:500]}")
 
         output_path = os.path.join(
-            output_dir,
+            EXCEL_TO_PDF_DIR,
             f"{Path(prepared_excel).stem}.pdf",
         )
 
@@ -143,8 +150,8 @@ def convert_excel_to_pdf(input_path):
 
         return output_path
 
-    except FileNotFoundError:
-        raise ExcelToPdfError(f"LibreOffice not found: {SOFFICE_BINARY}")
+    except FileNotFoundError as e:
+        raise ExcelToPdfError(str(e))
 
     finally:
 

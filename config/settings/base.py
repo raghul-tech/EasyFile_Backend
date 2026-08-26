@@ -10,10 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
-from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -242,9 +242,12 @@ MAX_FILE_SIZE = env.int("MAX_FILE_SIZE", default=10)  # 10MB
 CELERY_BEAT_SCHEDULE = {
     "cleanup-excel-uploads": {
         "task": "apps.filetools.tasks.cleanup.cleanup_excel_uploads",
-        "schedule": crontab(hour=0, minute=0),
+        "schedule": timedelta(minutes=20),
+    },
+    "cleanup-compress-pdfs": {
+        "task": "apps.filetools.tasks.cleanup.cleanup_compress_pdfs",
+        "schedule": timedelta(minutes=20),
     },
 }
-
 # Brand logo URL
 BRAND_LOGO_URL = env("BRAND_LOGO_URL", default="")

@@ -5,16 +5,20 @@ services:
 
     build:
       context: ../..
-      dockerfile: docker/deployment/dockerfiles/Dockerfile-app
+      dockerfile: ./docker/deployment/dockerfiles/Dockerfile-app
 
     restart: unless-stopped
 
     env_file:
       - ../../.env
 
+    working_dir: /app
+
+    environment:
+      PYTHONPATH: /app
+
     volumes:
-      - shared_tmp:/app/media/tmp
-      - static_files:/app/staticfiles
+      - ../../:/app
 
     depends_on:
       - redis
@@ -47,9 +51,14 @@ services:
 
     build:
       context: ../..
-      dockerfile: docker/deployment/dockerfiles/Dockerfile-app
+      dockerfile: ./docker/deployment/dockerfiles/Dockerfile-app
 
     restart: unless-stopped
+
+    working_dir: /app
+
+    environment:
+      PYTHONPATH: /app
 
     command:
       - /usr/bin/supervisord
@@ -60,7 +69,7 @@ services:
       - ../../.env
 
     volumes:
-      - shared_tmp:/app/media/tmp
+      - ../../:/app
 
     depends_on:
       - redis
@@ -72,13 +81,6 @@ services:
 volumes:
 
   redis_data:
-    driver: local
-
-  shared_tmp:
-    driver: local
-
-  static_files:
-    driver: local
 
 
 networks:
