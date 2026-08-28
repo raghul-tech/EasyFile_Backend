@@ -23,6 +23,8 @@ class ExcelToPdfSerializer(AppSerializer):
                 "unavailable. Please try again later."
             )
         file = attrs.get("file")
-        if not file.name.endswith((".xlsx", ".xls")):
-            raise serializers.ValidationError({"error": "File must be an Excel file"})
+        if not file.name.endswith((".xlsx")):
+            raise serializers.ValidationError(
+                {"error": "File must be an Excel file (.xlsx)"}
+            )
         return attrs
