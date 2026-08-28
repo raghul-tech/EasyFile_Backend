@@ -1,3 +1,4 @@
+import phonenumbers
 from rest_framework import serializers
 
 from apps.access.models import User
@@ -36,19 +37,27 @@ class UserUpdateSerializer(AppUpdateModelSerializer):
         new_password = attrs.get("new_password", None)
         phone_number = attrs.get("phone_number", None)
         if phone_number:
-            if len(phone_number) != 10 and len(phone_number) != 12:
+            try:
+                parsed_number = phonenumbers.parse(phone_number, None)
+                if not phonenumbers.is_valid_number(parsed_number):
+                    raise serializers.ValidationError(
+                        {"error": "Invalid phone number format"}
+                    )
+                # Store in E.164 format (international standard)
+                attrs["phone_number"] = phonenumbers.format_number(
+                    parsed_number, phonenumbers.PhoneNumberFormat.E164
+                )
+            except phonenumbers.NumberParseException:
                 raise serializers.ValidationError(
-                    {"phone_number": "Phone number must be 10 or 12 digits"}
+                    {"error": "Invalid phone number format"}
                 )
         if old_password and new_password:
             if old_password == new_password:
                 raise serializers.ValidationError(
-                    {"new_password": "New password must be different from old password"}
+                    {"error": "New password must be different from old password"}
                 )
             if not self.get_user().check_password(old_password):
-                raise serializers.ValidationError(
-                    {"old_password": "Incorrect old password"}
-                )
+                raise serializers.ValidationError({"error": "Incorrect old password"})
         return attrs
 
     def update(self, instance, validated_data):
