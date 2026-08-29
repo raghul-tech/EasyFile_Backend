@@ -77,3 +77,23 @@ def get_file_metadata(file_obj):
         "file_size": getattr(file_obj, "size", None),
         "file_format": ext.lstrip(".").lower() or None,
     }
+
+
+def extract_error_message(response):
+    """
+    Pull a human-readable error string out of a DRF Response.
+    Returns None for successful / non-DRF responses (e.g. FileResponse).
+    """
+
+    data = getattr(response, "data", None)
+    if not data:
+        return None
+    if isinstance(data, dict):
+        if "error" in data:
+            msg = data["error"]
+            detail = data.get("detail")
+            return f"{msg}: {detail}" if detail else str(msg)
+        if "detail" in data:
+            return str(data["detail"])
+        return str(data)
+    return str(data)

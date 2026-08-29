@@ -1,3 +1,4 @@
+from apps.activity_logs.mixins import FileToolActivityLogMixin
 from apps.common.mixins import NonAuthAPIViewMixin
 from apps.common.views import AppAPIView
 from apps.filetools.config import CONTENT_TYPES
@@ -5,9 +6,10 @@ from apps.filetools.serializers import ConvertImageSerializer
 from apps.filetools.services import convert_image
 
 
-class ConvertImageAPIView(NonAuthAPIViewMixin, AppAPIView):
+class ConvertImageAPIView(FileToolActivityLogMixin, NonAuthAPIViewMixin, AppAPIView):
 
     serializer_class = ConvertImageSerializer
+    tool_slug = "convert-image"
 
     def post(self, request):
 

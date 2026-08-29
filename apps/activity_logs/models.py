@@ -26,6 +26,7 @@ class FileToolActivityLog(AbstractBaseCMModel):
     - file_name: CharField for file name tracking
     - file_size: PositiveIntegerField for file size tracking
     - file_format: CharField for file format tracking
+    - error_message: TextField for error message tracking
     """
 
     user = models.ForeignKey(
@@ -59,6 +60,7 @@ class FileToolActivityLog(AbstractBaseCMModel):
         max_length=COMMON_CHAR_FIELD_MAX_LENGTH,
         **COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG,
     )
+    error_message = models.TextField(**COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG)
 
     class Meta(AbstractBaseCMModel.Meta):
         default_related_name = "related_file_tools_activity_logs"

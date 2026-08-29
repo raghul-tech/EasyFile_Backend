@@ -1,10 +1,13 @@
 import logging
 
+from rest_framework.status import is_success
+
 from apps.activity_logs.config import ActivityStatus
 from apps.activity_logs.models import FileToolActivityLog
 from apps.activity_logs.utils import (
     ANONYMOUS_ID_COOKIE,
     ANONYMOUS_ID_COOKIE_MAX_AGE,
+    extract_error_message,
     get_client_ip,
     get_file_metadata,
     get_location_from_ip,
@@ -72,6 +75,7 @@ class FileToolActivityLogMixin:
 
         serializer = super().get_valid_serializer(*args, **kwargs)
         self._activity_log_serializer = serializer
+        self._activity_log_should_log = True
         return serializer
 
     def finalize_response(self, request, response, *args, **kwargs):
@@ -80,10 +84,13 @@ class FileToolActivityLogMixin:
         """
 
         response = super().finalize_response(request, response, *args, **kwargs)
-        try:
-            self._write_activity_log(request, response)
-        except Exception:
-            logger.exception("Failed to write activity log for tool=%s", self.tool_slug)
+        if getattr(self, "_activity_log_should_log", False):
+            try:
+                self._write_activity_log(request, response)
+            except Exception:
+                logger.exception(
+                    "Failed to write activity log for tool=%s", self.tool_slug
+                )
         return response
 
     def _write_activity_log(self, request, response):
@@ -92,11 +99,15 @@ class FileToolActivityLogMixin:
         """
 
         status_code = response.status_code
-        status = ActivityStatus.success if status_code < 400 else ActivityStatus.failed
-
+        status = (
+            ActivityStatus.success if is_success(status_code) else ActivityStatus.failed
+        )
         ip_address = get_client_ip(request)
         anonymous_id, is_new_anon_id = get_or_create_anonymous_id(request)
         file_meta = get_file_metadata(self.get_log_file())
+        error_message = (
+            extract_error_message(response) if not is_success(status_code) else None
+        )
 
         self.activity_log_model.objects.create(
             user=request.user if request.user.is_authenticated else None,
@@ -106,6 +117,7 @@ class FileToolActivityLogMixin:
             tool_slug=self.get_tool_slug(),
             status_code=status_code,
             status=status,
+            error_message=error_message,
             **file_meta,
         )
 
