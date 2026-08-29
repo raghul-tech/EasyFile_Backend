@@ -1,3 +1,4 @@
+from apps.activity_logs.mixins import FileToolActivityLogMixin
 from apps.common.mixins import NonAuthAPIViewMixin
 from apps.common.views import AppAPIView
 from apps.filetools.config import CONTENT_TYPES
@@ -9,9 +10,10 @@ from apps.filetools.services import (
 )
 
 
-class CompressPdfAPIView(NonAuthAPIViewMixin, AppAPIView):
+class CompressPdfAPIView(FileToolActivityLogMixin, NonAuthAPIViewMixin, AppAPIView):
 
     serializer_class = CompressPdfSerializer
+    tool_slug = "compress-pdf"
 
     def post(self, request):
         """

@@ -68,6 +68,16 @@ class FileToolActivityLogMixin:
                 return file_obj
         return self.request.FILES.get(self.log_file_field)
 
+    def set_file_metadata(self, name, size, ext):
+        """
+        Create a file metadata dictionary from individual components.
+        """
+        self._activity_log_file_metadata = {
+            "file_size": size,
+            "file_format": ext,
+            "file_name": name,
+        }
+
     def get_valid_serializer(self, *args, **kwargs):
         """
         Capture the validated serializer for logging.
@@ -104,7 +114,11 @@ class FileToolActivityLogMixin:
         )
         ip_address = get_client_ip(request)
         anonymous_id, is_new_anon_id = get_or_create_anonymous_id(request)
-        file_meta = get_file_metadata(self.get_log_file())
+        file_meta = (
+            self._activity_log_file_metadata
+            if getattr(self, "_activity_log_file_metadata", None)
+            else get_file_metadata(self.get_log_file())
+        )
         error_message = (
             extract_error_message(response) if not is_success(status_code) else None
         )

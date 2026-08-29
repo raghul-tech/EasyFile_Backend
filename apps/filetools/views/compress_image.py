@@ -1,3 +1,4 @@
+from apps.activity_logs.mixins import FileToolActivityLogMixin
 from apps.common.mixins import NonAuthAPIViewMixin
 from apps.common.views import AppAPIView
 from apps.filetools.config import CONTENT_TYPES, CompressLevels, ImageFormats
@@ -5,9 +6,10 @@ from apps.filetools.serializers import CompressImageSerializer
 from apps.filetools.services import compress_image
 
 
-class CompressImageAPIView(NonAuthAPIViewMixin, AppAPIView):
+class CompressImageAPIView(FileToolActivityLogMixin, NonAuthAPIViewMixin, AppAPIView):
 
     serializer_class = CompressImageSerializer
+    tool_slug = "compress-image"
 
     def post(self, request):
         """
