@@ -47,7 +47,7 @@ class AbstractBaseCMModel(AbstractBaseModel):
     Abstract base model for all models in the application.
     *****Fields*****
     - created_by: ForeignKey
-    - updated_by: ForeignKey
+    - modified_by: ForeignKey
     """
 
     created_by = models.ForeignKey(
