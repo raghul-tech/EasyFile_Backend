@@ -11,7 +11,7 @@ from apps.common.models import (
 # Create your models here.
 
 
-class FileToolsActivityLogs(AbstractBaseCMModel):
+class FileToolActivityLog(AbstractBaseCMModel):
     """
     Model to track user activity and tool usage.
 
