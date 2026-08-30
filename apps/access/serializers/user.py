@@ -97,6 +97,7 @@ class UserBaseInfoSerializer(AppReadOnlyModelSerializer):
             "last_login",
             "is_active",
             "is_deleted",
+            "created",
         ]
 
     def get_filter_meta(self):

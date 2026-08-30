@@ -3,7 +3,7 @@ import django_filters as filters
 from apps.access.models import User
 from apps.access.permissions import IsAdminRole
 from apps.access.serializers import UserBaseInfoSerializer
-from apps.common.views import AppModelListAPIViewSet
+from apps.common.views import AppModelListAPIViewSet, AppModelRetrieveAPIViewSet
 
 
 class AdminUserListAPIViewSet(AppModelListAPIViewSet):
@@ -63,3 +63,13 @@ class AdminUserListAPIViewSet(AppModelListAPIViewSet):
             "-deleted_at": "Deleted (Newest First)",
             "deleted_at": "Deleted (Oldest First)",
         }
+
+
+class AdminUserDetailAPIViewSet(AppModelRetrieveAPIViewSet):
+    """
+    View set for admin user detail
+    """
+
+    queryset = User.objects.all()
+    serializer_class = UserBaseInfoSerializer
+    permission_classes = [IsAdminRole]
