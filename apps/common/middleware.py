@@ -39,12 +39,6 @@ class RequestOriginCheckMiddleware:
                 status=403,
             )
 
-        if not self._is_from_browser(request):
-            return JsonResponse(
-                {"data": None, "status": "error", "action_code": "INVALID_REQUEST"},
-                status=403,
-            )
-
         return self.get_response(request)
 
     def _is_exempt(self, request):
@@ -66,47 +60,3 @@ class RequestOriginCheckMiddleware:
                 parsed = urlparse(referer)
                 origin = f"{parsed.scheme}://{parsed.netloc}"
         return bool(origin) and origin in settings.ALLOWED_REQUEST_ORIGINS
-
-    def _is_from_browser(self, request):
-        """
-        Check if the request comes from a browser using Sec-Fetch headers.
-
-        Modern browsers automatically send Sec-Fetch-* headers that are
-        difficult to replicate correctly in scripts/tools like curl or Postman.
-        """
-
-        # Check for browser-specific Sec-Fetch headers
-        sec_fetch_site = request.headers.get("sec-fetch-site")
-        sec_fetch_mode = request.headers.get("sec-fetch-mode")
-        sec_fetch_dest = request.headers.get("sec-fetch-dest")
-
-        # If none of these headers are present, it's likely not a browser
-        if not sec_fetch_site and not sec_fetch_mode and not sec_fetch_dest:
-            return False
-
-        # Validate Sec-Fetch-Site (should be same-origin, same-site, or none)
-        if sec_fetch_site and sec_fetch_site not in [
-            "same-origin",
-            "same-site",
-            "none",
-        ]:
-            return False
-
-        # Validate Sec-Fetch-Mode (should be cors, navigate, or same-origin)
-        if sec_fetch_mode and sec_fetch_mode not in ["cors", "navigate", "same-origin"]:
-            return False
-
-        # Validate Sec-Fetch-Dest (should be empty or valid value)
-        valid_dest_values = [
-            "",
-            "document",
-            "empty",
-            "iframe",
-            "image",
-            "script",
-            "style",
-        ]
-        if sec_fetch_dest and sec_fetch_dest not in valid_dest_values:
-            return False
-
-        return True
