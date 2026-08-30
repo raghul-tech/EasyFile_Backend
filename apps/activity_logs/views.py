@@ -1,6 +1,8 @@
 import django_filters as filters
+from django.db.models import Count, Q
 
 from apps.access.permissions import IsAdminRole
+from apps.activity_logs.config import ActivityStatus
 from apps.activity_logs.models import FileToolActivityLog
 from apps.activity_logs.serializers import (
     FileToolActivityLogDetailSerializer,
@@ -77,6 +79,23 @@ class FileToolActivityLogListAPIViewSet(AppModelListAPIViewSet):
             "-file_size": "File Size (Largest First)",
             "file_size": "File Size (Smallest First)",
         }
+
+    def get_meta_for_table(self):
+        """
+        Return meta data for the file tool activity log list
+        """
+
+        meta = super().get_meta_for_table()
+        meta["stats"] = (
+            super()
+            .get_queryset()
+            .aggregate(
+                total=Count("id"),
+                success=Count("id", filter=Q(status=ActivityStatus.success)),
+                failed=Count("id", filter=Q(status=ActivityStatus.failed)),
+            )
+        )
+        return meta
 
 
 class FileToolActivityLogDetailAPIViewSet(AppModelRetrieveAPIViewSet):

@@ -1,5 +1,7 @@
 import django_filters as filters
+from django.db.models import Count, Q
 
+from apps.access.config import UserAuthProvider, UserRole
 from apps.access.models import User
 from apps.access.permissions import IsAdminRole
 from apps.access.serializers import UserBaseInfoSerializer
@@ -63,6 +65,25 @@ class AdminUserListAPIViewSet(AppModelListAPIViewSet):
             "-deleted_at": "Deleted (Newest First)",
             "deleted_at": "Deleted (Oldest First)",
         }
+
+    def get_meta_for_table(self):
+        """
+        Return meta data for the admin user list
+        """
+
+        meta = super().get_meta_for_table()
+        meta["stats"] = (
+            super()
+            .get_queryset()
+            .aggregate(
+                total=Count("id"),
+                admin=Count("id", filter=Q(user_role=UserRole.admin)),
+                user=Count("id", filter=Q(user_role=UserRole.user)),
+                google=Count("id", filter=Q(auth_provider=UserAuthProvider.google)),
+                email=Count("id", filter=Q(auth_provider=UserAuthProvider.email)),
+            )
+        )
+        return meta
 
 
 class AdminUserDetailAPIViewSet(AppModelRetrieveAPIViewSet):
