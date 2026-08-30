@@ -2,7 +2,8 @@ import phonenumbers
 from rest_framework import serializers
 
 from apps.access.models import User
-from apps.common.serializers import AppUpdateModelSerializer
+from apps.common.helpers import ChoiceDisplayField
+from apps.common.serializers import AppReadOnlyModelSerializer, AppUpdateModelSerializer
 
 
 class UserUpdateSerializer(AppUpdateModelSerializer):
@@ -72,3 +73,27 @@ class UserUpdateSerializer(AppUpdateModelSerializer):
             instance.set_password(new_password)
 
         return super().update(instance, validated_data)
+
+
+class UserBaseInfoSerializer(AppReadOnlyModelSerializer):
+
+    user_role = ChoiceDisplayField()
+    auth_provider = ChoiceDisplayField()
+
+    class Meta(AppReadOnlyModelSerializer.Meta):
+        model = User
+        fields = [
+            "id",
+            "uuid",
+            "email",
+            "full_name",
+            "username",
+            "user_role",
+            "auth_provider",
+            "phone_number",
+            "email_verified",
+            "email_verified_at",
+            "last_login",
+            "is_active",
+            "is_deleted",
+        ]

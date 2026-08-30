@@ -5,7 +5,7 @@ from rest_framework.fields import SkipField
 from rest_framework.serializers import ModelSerializer, Serializer
 
 from apps.common.config import CUSTOM_ERRORS_MESSAGES
-from apps.common.helpers import unpack_dj_choices
+from apps.common.helpers import get_distinct_field_choices, unpack_dj_choices
 
 # from apps.common.model_fields import AppFileField, AppImageField, AppPhoneNumberField
 
@@ -120,6 +120,15 @@ class AppSerializer(CustomErrorMessagesMixin, Serializer):
         """
 
         return unpack_dj_choices(choices)
+
+    def serialize_field_choices(self, model, field_name):
+        """
+        Given a model and a field name, returns a list of distinct, non-empty
+        values from that field as [{"id": value, "identity": value}, ...].
+        This keeps dropdown filter meta in sync with real data.
+        """
+
+        return get_distinct_field_choices(model, field_name)
 
 
 class AppModelSerializer(AppSerializer, ModelSerializer):

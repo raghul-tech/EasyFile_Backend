@@ -1,3 +1,4 @@
+from apps.activity_logs.mixins import FileToolActivityLogMixin
 from apps.common.mixins import NonAuthAPIViewMixin
 from apps.common.views import AppAPIView
 from apps.filetools.config import CONTENT_TYPES, ImageFormats
@@ -5,9 +6,10 @@ from apps.filetools.serializers import ResizeImageSerializer
 from apps.filetools.services import resize_image
 
 
-class ResizeImageAPIView(NonAuthAPIViewMixin, AppAPIView):
+class ResizeImageAPIView(FileToolActivityLogMixin, NonAuthAPIViewMixin, AppAPIView):
 
     serializer_class = ResizeImageSerializer
+    tool_slug = "resize-image"
 
     def post(self, request):
         """

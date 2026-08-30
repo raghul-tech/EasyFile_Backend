@@ -63,6 +63,7 @@ CUSTOM_APPS = [
     "apps.common",
     "apps.access",
     "apps.filetools",
+    "apps.activity_logs",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + CUSTOM_APPS

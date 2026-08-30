@@ -35,7 +35,8 @@ class AppModelCreateAPIViewSet(AppAPIView, CreateModelMixin, AppGenericViewSet):
 
 
 class AppModelRetrieveAPIViewSet(AppAPIView, RetrieveModelMixin, AppGenericViewSet):
-    pass
+    lookup_field = "uuid"
+    lookup_url_kwarg = "uuid"
 
 
 class AppModelUpdateAPIViewSet(AppAPIView, UpdateModelMixin, AppGenericViewSet):
