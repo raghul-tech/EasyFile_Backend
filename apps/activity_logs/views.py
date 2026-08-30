@@ -47,9 +47,36 @@ class FileToolActivityLogListAPIViewSet(AppModelListAPIViewSet):
         "tool_slug",
         "file_format",
     ]
-    ordering = ["-created"]
     queryset = FileToolActivityLog.objects.all()
     serializer_class = FileToolActivityLogListSerializer
+
+    def get_table_columns(self):
+        """
+        Return table columns for the file tool activity log list
+        """
+        return {
+            "email": "Email",
+            "anonymous_id": "Anonymous ID",
+            "ip_address": "IP Address",
+            "location": "Location",
+            "tool_slug": "Tool Slug",
+            "status": "Status",
+            "created": "Created",
+        }
+
+    def get_sorting_options(self):
+        """
+        Return sorting options for the file tool activity log list
+        """
+
+        return {
+            "-created": "Created (Newest First)",
+            "created": "Created (Oldest First)",
+            "-status_code": "Status Code (Highest First)",
+            "status_code": "Status Code (Lowest First)",
+            "-file_size": "File Size (Largest First)",
+            "file_size": "File Size (Smallest First)",
+        }
 
 
 class FileToolActivityLogDetailAPIViewSet(AppModelRetrieveAPIViewSet):
