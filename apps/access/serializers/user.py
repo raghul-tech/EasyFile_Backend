@@ -1,6 +1,7 @@
 import phonenumbers
 from rest_framework import serializers
 
+from apps.access.config import UserAuthProvider, UserRole
 from apps.access.models import User
 from apps.common.helpers import ChoiceDisplayField
 from apps.common.serializers import AppReadOnlyModelSerializer, AppUpdateModelSerializer
@@ -97,3 +98,9 @@ class UserBaseInfoSerializer(AppReadOnlyModelSerializer):
             "is_active",
             "is_deleted",
         ]
+
+    def get_filter_meta(self):
+        return {
+            "user_role": self.serialize_dj_choices(UserRole),
+            "auth_provider": self.serialize_dj_choices(UserAuthProvider),
+        }

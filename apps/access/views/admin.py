@@ -19,7 +19,11 @@ class AdminUserListAPIViewSet(AppModelListAPIViewSet):
         class Meta:
             model = User
             fields = [
+                "user_role",
+                "auth_provider",
                 "last_login",
+                "is_deleted",
+                "deleted_at",
                 "created",
             ]
 
@@ -27,3 +31,18 @@ class AdminUserListAPIViewSet(AppModelListAPIViewSet):
     serializer_class = UserBaseInfoSerializer
     permission_classes = [IsAdminRole]
     filterset_class = _FilterSet
+    search_fields = ["email", "full_name", "username"]
+
+    def get_sorting_options(self):
+        """
+        Return sorting options for the admin user list
+        """
+
+        return {
+            "-created": "Created (Newest First)",
+            "created": "Created (Oldest First)",
+            "-last_login": "Last Login (Newest First)",
+            "last_login": "Last Login (Oldest First)",
+            "-deleted_at": "Deleted (Newest First)",
+            "deleted_at": "Deleted (Oldest First)",
+        }

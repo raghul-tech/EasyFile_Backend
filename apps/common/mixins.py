@@ -6,7 +6,7 @@ from contextlib import suppress
 import filetype
 from django.http import FileResponse
 from rest_framework import permissions, status
-from rest_framework.exceptions import MethodNotAllowed
+from rest_framework.exceptions import MethodNotAllowed, ValidationError
 from rest_framework.response import Response
 from rest_framework.status import is_success
 
@@ -138,3 +138,52 @@ class AuthAPIViewMixin:
     #             super().partial_update(request, *args, **kwargs)
     #         )
     #     raise MethodNotAllowed(method=self.get_request().method)
+
+
+class SortingMixin(AuthAPIViewMixin):
+    """
+    A mixin class for adding sorting functionality to API views.
+    """
+
+    def get_queryset(self):
+        """Overridden to sort the queryset based on the query parameters passed."""
+
+        return self.get_sorted_queryset(super().get_queryset())
+
+    def get_sorted_queryset(self, queryset):
+        """
+        Return a sorted queryset based on the 'sort_by' query parameter.
+        """
+
+        if sort_by := self.request.query_params.getlist("sort_by"):
+            try:
+                queryset = queryset.order_by(*sort_by)
+            except Exception:
+                raise ValidationError("Invalid field name for sorting.")
+        return queryset
+
+    def get_default_sorting_options(self):
+        """
+        Return the default sorting options as a dictionary of option IDs and labels.
+        """
+
+        return {
+            "-created": "Created (Newest First)",
+            "created": "Created (Oldest First)",
+        }
+
+    def get_sorting_meta(self, sorting_options: dict):
+        """Return value and corresponding label for sorting the list."""
+
+        return [
+            {"id": key, "identity": value} for key, value in sorting_options.items()
+        ]
+
+    def get_sorting_options(self, specific_options={}):
+        """
+        Return the sorting options with specific additional options as a dictionary of option IDs and labels.
+        """
+
+        options = self.get_default_sorting_options().copy()
+        options.update(specific_options)
+        return self.get_sorting_meta(options)
