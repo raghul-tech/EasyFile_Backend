@@ -1,3 +1,4 @@
+# flake8: noqa: F401
 from .base import *
 
-DEBUG = False
+DEBUG = env.bool("DJANGO_DEBUG", default=False)

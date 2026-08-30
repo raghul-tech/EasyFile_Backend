@@ -70,6 +70,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + CUSTOM_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.common.middleware.RequestOriginCheckMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -248,3 +249,7 @@ CELERY_BEAT_SCHEDULE = {
 }
 # Brand logo URL
 BRAND_LOGO_URL = env("BRAND_LOGO_URL", default="")
+
+# Enforce request origin check
+ENFORCE_REQUEST_ORIGIN_CHECK = env.bool("ENFORCE_REQUEST_ORIGIN_CHECK", default=True)
+ALLOWED_REQUEST_ORIGINS = CORS_ALLOWED_ORIGINS
