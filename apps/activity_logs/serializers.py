@@ -60,4 +60,5 @@ class FileToolActivityLogDetailSerializer(FileToolActivityLogListSerializer):
             "file_format",
             "error_message",
             "status_code",
+            "location_metadata",
         ]

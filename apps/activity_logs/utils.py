@@ -1,7 +1,7 @@
 import os
 import uuid
 
-from django.contrib.gis.geoip2 import GeoIP2
+import requests
 
 ANONYMOUS_ID_COOKIE = "easyfile_anon_id"
 ANONYMOUS_ID_COOKIE_MAX_AGE = 60 * 60 * 24 * 365  # 1 year
@@ -21,20 +21,36 @@ def get_client_ip(request):
 
 def get_location_from_ip(ip_address):
     """
-    Resolve a rough location string ("City, Country") from an IP.
-    Swap the body of this function for whatever geo backend you use
-    (MaxMind GeoIP2 db, ipapi, ipinfo, etc). Never let it raise.
+    Resolve a rough location string ("City, Country") from an IP via
+    ip-api.com's free endpoint. Never raises — returns None on any
+    failure (network error, rate limit, invalid IP, etc).
     """
 
     if not ip_address or ip_address in ("127.0.0.1", "::1"):
         return None
 
     try:
-        g = GeoIP2()
-        data = g.city(ip_address)
-        city = data.get("city")
-        country = data.get("country_name")
-        return ", ".join(filter(None, [city, country])) or None
+        response = requests.get(
+            f"http://ip-api.com/json/{ip_address}",
+            timeout=3,
+        )
+        response.raise_for_status()
+        data = response.json()
+
+        if data.get("status") != "success":
+            return None
+
+        return {
+            "location": ", ".join(
+                filter(
+                    None,
+                    [data.get("city"), data.get("regionName"), data.get("country")],
+                )
+            )
+            or None,
+            "location_metadata": data,
+        }
+
     except Exception:
         return None
 

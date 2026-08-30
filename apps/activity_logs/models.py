@@ -20,6 +20,7 @@ class FileToolActivityLog(AbstractBaseCMModel):
     - anonymous_id: CharField for anonymous user tracking
     - ip_address: GenericIPAddressField for IP address tracking
     - location: CharField for location tracking
+    - location_metadata: JSONField for location metadata
     - tool_slug: CharField for tool slug tracking
     - status_code: PositiveSmallIntegerField for status code tracking
     - status: CharField for status tracking
@@ -60,6 +61,7 @@ class FileToolActivityLog(AbstractBaseCMModel):
         max_length=COMMON_CHAR_FIELD_MAX_LENGTH,
         **COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG,
     )
+    location_metadata = models.JSONField(**COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG)
     error_message = models.TextField(**COMMON_BLANK_AND_NULLABLE_FIELD_CONFIG)
 
     class Meta(AbstractBaseCMModel.Meta):
