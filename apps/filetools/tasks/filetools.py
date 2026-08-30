@@ -9,7 +9,7 @@ from apps.filetools.services.excel_to_pdf import (
 
 
 @shared_task
-def convert_excel_to_pdf_task(input_path):
+def convert_excel_to_pdf_task(input_path, **filedata):
     """
     Convert an Excel file to PDF in the background.
     """
@@ -20,6 +20,7 @@ def convert_excel_to_pdf_task(input_path):
         return {
             "status": "success",
             "output_path": output_path,
+            **filedata,
         }
 
     except ExcelToPdfError as exc:

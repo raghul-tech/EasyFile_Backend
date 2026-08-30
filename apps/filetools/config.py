@@ -3,6 +3,7 @@ import os
 from django.conf import settings
 from djchoices import ChoiceItem, DjangoChoices
 
+os.makedirs(settings.MEDIA_ROOT, exist_ok=True)
 EXCEL_TO_PDF_DIR = os.path.join(
     settings.MEDIA_ROOT,
     "tmp",

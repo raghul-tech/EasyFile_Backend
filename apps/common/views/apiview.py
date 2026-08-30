@@ -1,10 +1,10 @@
 from rest_framework.exceptions import NotFound
 from rest_framework.views import APIView
 
-from apps.common.mixins import AuthAPIViewMixin
+from apps.common.mixins import SortingMixin
 
 
-class AppAPIView(AuthAPIViewMixin, APIView):
+class AppAPIView(SortingMixin, APIView):
 
     get_object_model = None
     serializer_class = None

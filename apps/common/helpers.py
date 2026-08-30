@@ -148,3 +148,25 @@ def validate_reset_token(user, reset_token):
         return False
     cache.delete(cache_key)
     return True
+
+
+def get_distinct_field_choices(model, field_name):
+    """
+    Build [{"label": ..., "value": ...}, ...] from the distinct, non-empty
+    values currently present in `model` for `field_name`. Keeps dropdown
+    filter meta in sync with real data instead of a hardcoded list that
+    drifts as new values get added.
+
+    Usage:
+        get_distinct_field_choices(FileToolActivityLog, "tool_slug")
+        get_distinct_field_choices(FileToolActivityLog, "file_format")
+    """
+
+    values = (
+        model.objects.exclude(**{f"{field_name}__isnull": True})
+        # .exclude(**{field_name: ""})
+        .values_list(field_name, flat=True)
+        .order_by(field_name)
+        .distinct()
+    )
+    return [{"id": value, "identity": value} for value in values]

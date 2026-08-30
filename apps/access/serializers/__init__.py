@@ -6,4 +6,4 @@ from .password import (
     ForgetPasswordVerifyOTPSerializer,
 )
 from .signup import SignupOTPSendSerializer, SignupOTPVerifySerializer
-from .user import UserUpdateSerializer
+from .user import UserBaseInfoSerializer, UserUpdateSerializer

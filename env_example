@@ -5,6 +5,7 @@ ENVIRONMENT=development
 DJANGO_SECRET_KEY=
 DJANGO_ADMIN_URL='django-admin/'
 DJANGO_ALLOWED_HOSTS=*
+DJANGO_DEBUG=False
 
 
 #CORS
@@ -49,3 +50,7 @@ MAX_FILE_SIZE=10
 
 # BRAND_LOGO_URL
 BRAND_LOGO_URL=https://easy-file-staging.netlify.app/_next/image?url=%2Feasyfile-brand.png&w=256&q=75
+
+# ENFORCE_REQUEST_ORIGIN_CHECK
+ENFORCE_REQUEST_ORIGIN_CHECK=True
+ALLOWED_REQUEST_ORIGINS=

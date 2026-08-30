@@ -23,5 +23,6 @@ urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     path("", include("apps.common.urls")),
     path("", include("apps.access.urls")),
+    path("", include("apps.activity_logs.urls")),
     path("", include("apps.filetools.urls")),
 ]

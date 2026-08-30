@@ -35,7 +35,8 @@ class AppModelCreateAPIViewSet(AppAPIView, CreateModelMixin, AppGenericViewSet):
 
 
 class AppModelRetrieveAPIViewSet(AppAPIView, RetrieveModelMixin, AppGenericViewSet):
-    pass
+    lookup_field = "uuid"
+    lookup_url_kwarg = "uuid"
 
 
 class AppModelUpdateAPIViewSet(AppAPIView, UpdateModelMixin, AppGenericViewSet):
@@ -97,7 +98,7 @@ class AppModelListAPIViewSet(AppAPIView, ListModelMixin, AppGenericViewSet):
                 if self.serializer_class
                 else {}
             ),
-            # "sort_by": self.get_sorting_options(),
+            "sort_by": self.get_sorting_options(),
         }
 
     def get_table_columns(self) -> dict:
