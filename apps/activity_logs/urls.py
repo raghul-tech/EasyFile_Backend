@@ -1,0 +1,13 @@
+from apps.activity_logs.views import FileToolActivityLogViewSet
+from apps.common.router import AppSimpleRouter
+
+APP_URL_PREFIX = "activity-logs"
+router = AppSimpleRouter()
+
+router.register(
+    f"{APP_URL_PREFIX}/file-tool-activity",
+    FileToolActivityLogViewSet,
+    basename="file-tool-activity",
+)
+
+urlpatterns = router.urls
