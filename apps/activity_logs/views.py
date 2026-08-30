@@ -20,11 +20,13 @@ class FileToolActivityLogListAPIViewSet(AppModelListAPIViewSet):
         """
 
         email = filters.CharFilter(field_name="user__email", lookup_expr="icontains")
+        user = filters.CharFilter(field_name="user__uuid", lookup_expr="exact")
 
         class Meta:
             model = FileToolActivityLog
             fields = [
                 "email",
+                "user",
                 "anonymous_id",
                 "ip_address",
                 "location",
