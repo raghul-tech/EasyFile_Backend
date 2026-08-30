@@ -26,8 +26,9 @@ def get_location_from_ip(ip_address):
     failure (network error, rate limit, invalid IP, etc).
     """
 
+    empty = {"location": None, "location_metadata": None}
     if not ip_address or ip_address in ("127.0.0.1", "::1"):
-        return None
+        return empty
 
     try:
         response = requests.get(
@@ -38,13 +39,16 @@ def get_location_from_ip(ip_address):
         data = response.json()
 
         if data.get("status") != "success":
-            return None
+            return empty
+        city = data.get("city")
+        region_name = data.get("regionName")
+        country = data.get("country")
 
         return {
             "location": ", ".join(
                 filter(
                     None,
-                    [data.get("city"), data.get("regionName"), data.get("country")],
+                    [city, region_name, country],
                 )
             )
             or None,
@@ -52,7 +56,7 @@ def get_location_from_ip(ip_address):
         }
 
     except Exception:
-        return None
+        return empty
 
 
 def get_anonymous_id(request):
