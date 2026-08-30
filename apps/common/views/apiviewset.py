@@ -98,7 +98,7 @@ class AppModelListAPIViewSet(AppAPIView, ListModelMixin, AppGenericViewSet):
                 if self.serializer_class
                 else {}
             ),
-            # "sort_by": self.get_sorting_options(),
+            "sort_by": self.get_sorting_options(),
         }
 
     def get_table_columns(self) -> dict:

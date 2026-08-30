@@ -1,4 +1,5 @@
 # flake8: noqa: F401
+from .admin import AdminUserDetailAPIViewSet, AdminUserListAPIViewSet
 from .login import (
     BaseInfoAPIView,
     GoogleCallbackAPIView,
