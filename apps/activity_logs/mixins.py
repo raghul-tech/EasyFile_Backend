@@ -122,16 +122,17 @@ class FileToolActivityLogMixin:
         error_message = (
             extract_error_message(response) if not is_success(status_code) else None
         )
+        location = get_location_from_ip(ip_address)
 
         self.activity_log_model.objects.create(
             user=request.user if request.user.is_authenticated else None,
             anonymous_id=None if request.user.is_authenticated else anonymous_id,
             ip_address=ip_address,
-            location=get_location_from_ip(ip_address),
             tool_slug=self.get_tool_slug(),
             status_code=status_code,
             status=status,
             error_message=error_message,
+            **location,
             **file_meta,
         )
 
