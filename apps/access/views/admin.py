@@ -33,6 +33,23 @@ class AdminUserListAPIViewSet(AppModelListAPIViewSet):
     filterset_class = _FilterSet
     search_fields = ["email", "full_name", "username"]
 
+    def get_table_columns(self):
+        """
+        Return table columns for the admin user list
+        """
+
+        return {
+            "email": "Email",
+            "full_name": "Full Name",
+            "username": "Username",
+            "phone_number": "Phone Number",
+            "user_role.identity": "User Role",
+            "auth_provider.identity": "Auth Provider",
+            "last_login": "Last Login",
+            "is_deleted": "Is Deleted",
+            "created": "Created",
+        }
+
     def get_sorting_options(self):
         """
         Return sorting options for the admin user list
