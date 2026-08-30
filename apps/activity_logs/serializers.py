@@ -1,12 +1,13 @@
 from rest_framework import serializers
 
 from apps.access.models import User
+from apps.access.serializers import UserBaseInfoSerializer
 from apps.activity_logs.config import ActivityStatus
 from apps.activity_logs.models import FileToolActivityLog
 from apps.common.serializers import AppReadOnlyModelSerializer
 
 
-class FileToolActivityLogSerializer(AppReadOnlyModelSerializer):
+class FileToolActivityLogListSerializer(AppReadOnlyModelSerializer):
 
     email = serializers.SerializerMethodField()
 
@@ -45,3 +46,18 @@ class FileToolActivityLogSerializer(AppReadOnlyModelSerializer):
             "ip_address": self.serialize_field_choices(self.Meta.model, "ip_address"),
             "email": self.serialize_field_choices(User, "email"),
         }
+
+
+class FileToolActivityLogDetailSerializer(FileToolActivityLogListSerializer):
+
+    user = UserBaseInfoSerializer()
+
+    class Meta(FileToolActivityLogListSerializer.Meta):
+        fields = FileToolActivityLogListSerializer.Meta.fields + [
+            "user",
+            "file_name",
+            "file_size",
+            "file_format",
+            "error_message",
+            "status_code",
+        ]

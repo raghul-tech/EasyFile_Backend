@@ -2,11 +2,14 @@ import django_filters as filters
 
 from apps.access.permissions import IsAdminRole
 from apps.activity_logs.models import FileToolActivityLog
-from apps.activity_logs.serializers import FileToolActivityLogSerializer
-from apps.common.views import AppModelListAPIViewSet
+from apps.activity_logs.serializers import (
+    FileToolActivityLogDetailSerializer,
+    FileToolActivityLogListSerializer,
+)
+from apps.common.views import AppModelListAPIViewSet, AppModelRetrieveAPIViewSet
 
 
-class FileToolActivityLogViewSet(AppModelListAPIViewSet):
+class FileToolActivityLogListAPIViewSet(AppModelListAPIViewSet):
     """
     View set for file tool activity logs
     """
@@ -44,4 +47,14 @@ class FileToolActivityLogViewSet(AppModelListAPIViewSet):
     ]
     ordering = ["-created"]
     queryset = FileToolActivityLog.objects.all()
-    serializer_class = FileToolActivityLogSerializer
+    serializer_class = FileToolActivityLogListSerializer
+
+
+class FileToolActivityLogDetailAPIViewSet(AppModelRetrieveAPIViewSet):
+    """
+    View set for file tool activity log detail
+    """
+
+    permission_classes = [IsAdminRole]
+    queryset = FileToolActivityLog.objects.all()
+    serializer_class = FileToolActivityLogDetailSerializer
