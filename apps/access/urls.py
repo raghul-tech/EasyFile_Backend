@@ -1,6 +1,7 @@
 from django.urls import path
 
 from apps.access.views import (
+    AdminUserListAPIViewSet,
     BaseInfoAPIView,
     ForgetPasswordResetAPIView,
     ForgetPasswordSendOTPAPIView,
@@ -18,11 +19,13 @@ from apps.access.views import (
 from apps.common.router import AppSimpleRouter
 
 APP_URL_PREFIX = "access"
+ADMIN_APP_URL_PREFIX = "admin/access"
 router = AppSimpleRouter()
 
 router.register(
     f"{APP_URL_PREFIX}/user/update", UserUpdateAPIViewSet, basename="user-update"
 )
+router.register(f"{ADMIN_APP_URL_PREFIX}/user/list", AdminUserListAPIViewSet)
 
 urlpatterns = [
     path(f"{APP_URL_PREFIX}/signup/otp/send", SignUpOTPSendAPIView.as_view()),
