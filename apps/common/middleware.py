@@ -6,7 +6,7 @@ from django.http import JsonResponse
 # Paths that legitimately have no browser Origin/Referer (health checks hit by
 # load balancers/uptime monitors, and the Django admin, which is server-rendered
 # rather than called from the SPA).
-EXEMPT_PATH_PREFIXES = ("/server-status/",)
+EXEMPT_PATH_PREFIXES = ("/server-status/", "/robots.txt")
 
 
 class RequestOriginCheckMiddleware:

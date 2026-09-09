@@ -8,4 +8,5 @@ from .apiviewset import (
     AppModelRetrieveAPIViewSet,
     AppModelUpdateAPIViewSet,
 )
+from .robots_txt import RobotsTxtView
 from .server_status import ServerStatusAPIView
