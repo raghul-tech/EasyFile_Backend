@@ -61,13 +61,42 @@ def get_location_from_ip(ip_address):
 
 def get_anonymous_id(request):
     """
-    Read an existing anonymous id from header/cookie, or None if absent.
-    Use `get_or_create_anonymous_id` if you also want to mint one.
+    Read an existing anonymous id from header/cookie,
+    or fallback to the most recent anonymous_id from the same IP address.
     """
 
-    return request.headers.get("X-Anonymous-Id") or request.COOKIES.get(
-        ANONYMOUS_ID_COOKIE
+    anon_id = request.headers.get("X-Anonymous-Id") or request.headers.get(
+        "X-Client-Id"
     )
+    if anon_id and anon_id.strip():
+        return anon_id.strip()
+
+    anon_id = request.COOKIES.get(ANONYMOUS_ID_COOKIE)
+    if anon_id and anon_id.strip():
+        return anon_id.strip()
+
+    ip_address = get_client_ip(request)
+    if ip_address:
+        try:
+            from apps.activity_logs.models import FileToolActivityLog
+
+            existing_log = (
+                FileToolActivityLog.objects.filter(
+                    ip_address=ip_address,
+                    user__isnull=True,
+                )
+                .exclude(anonymous_id__isnull=True)
+                .exclude(anonymous_id="")
+                .order_by("-created")
+                .values_list("anonymous_id", flat=True)
+                .first()
+            )
+            if existing_log:
+                return existing_log
+        except Exception:
+            pass
+
+    return None
 
 
 def get_or_create_anonymous_id(request):

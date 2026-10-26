@@ -81,6 +81,7 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "config.urls"
+APPEND_SLASH = True
 
 TEMPLATES = [
     {
@@ -241,10 +242,16 @@ FRONTEND_REDIRECT_URL = env("FRONTEND_REDIRECT_URL")
 # File size limits
 MAX_FILE_SIZE = env.int("MAX_FILE_SIZE", default=10)  # 10MB
 
+# CELERY_BEAT_SCHEDULE = {
+#     "cleanup-media-tmp": {
+#         "task": "apps.filetools.tasks.cleanup.cleanup_media_tmp_task",
+#         "schedule": crontab(minute=0, hour="*/2"),
+#     },
+# }
 CELERY_BEAT_SCHEDULE = {
     "cleanup-media-tmp": {
         "task": "apps.filetools.tasks.cleanup.cleanup_media_tmp_task",
-        "schedule": crontab(minute=0, hour="*/2"),
+        "schedule": crontab(minute=0, hour=3),  # runs once daily at 3:00 AM server time
     },
 }
 # Brand logo URL
