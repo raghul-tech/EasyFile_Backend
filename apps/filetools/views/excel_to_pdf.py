@@ -10,8 +10,6 @@ from apps.filetools.config import EXCEL_TO_PDF_DIR
 from apps.filetools.serializers import ExcelToPdfSerializer
 from apps.filetools.tasks import convert_excel_to_pdf_task
 
-os.makedirs(EXCEL_TO_PDF_DIR, exist_ok=True)
-
 
 class ExcelToPdfAPIView(FileToolActivityLogMixin, NonAuthAPIViewMixin, AppAPIView):
     """
@@ -32,6 +30,8 @@ class ExcelToPdfAPIView(FileToolActivityLogMixin, NonAuthAPIViewMixin, AppAPIVie
         extension = os.path.splitext(uploaded_file.name)[1].lower()
 
         job_id = uuid.uuid4().hex
+
+        os.makedirs(EXCEL_TO_PDF_DIR, exist_ok=True)
 
         input_path = os.path.join(
             EXCEL_TO_PDF_DIR,
