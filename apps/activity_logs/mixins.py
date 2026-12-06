@@ -113,7 +113,15 @@ class FileToolActivityLogMixin:
             ActivityStatus.success if is_success(status_code) else ActivityStatus.failed
         )
         ip_address = get_client_ip(request)
-        anonymous_id, is_new_anon_id = get_or_create_anonymous_id(request)
+
+        if request.user.is_authenticated:
+            user = request.user
+            anonymous_id = None
+            is_new_anon_id = False
+        else:
+            user = None
+            anonymous_id, is_new_anon_id = get_or_create_anonymous_id(request)
+
         file_meta = (
             self._activity_log_file_metadata
             if getattr(self, "_activity_log_file_metadata", None)
@@ -125,8 +133,8 @@ class FileToolActivityLogMixin:
         location = get_location_from_ip(ip_address)
 
         self.activity_log_model.objects.create(
-            user=request.user if request.user.is_authenticated else None,
-            anonymous_id=None if request.user.is_authenticated else anonymous_id,
+            user=user,
+            anonymous_id=anonymous_id,
             ip_address=ip_address,
             tool_slug=self.get_tool_slug(),
             status_code=status_code,
@@ -136,11 +144,16 @@ class FileToolActivityLogMixin:
             **file_meta,
         )
 
-        if is_new_anon_id and not request.user.is_authenticated:
-            response.set_cookie(
-                ANONYMOUS_ID_COOKIE,
-                anonymous_id,
-                max_age=ANONYMOUS_ID_COOKIE_MAX_AGE,
-                httponly=True,
-                samesite="Lax",
-            )
+        if not request.user.is_authenticated and anonymous_id:
+            response["X-Anonymous-Id"] = anonymous_id
+            if (
+                is_new_anon_id
+                or request.COOKIES.get(ANONYMOUS_ID_COOKIE) != anonymous_id
+            ):
+                response.set_cookie(
+                    ANONYMOUS_ID_COOKIE,
+                    anonymous_id,
+                    max_age=ANONYMOUS_ID_COOKIE_MAX_AGE,
+                    httponly=False,
+                    samesite="Lax",
+                )
