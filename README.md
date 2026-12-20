@@ -122,7 +122,7 @@ EasyFile_Backend/
 │   ├── activity_logs/    # Analytics & audit trails for file operations
 │   │   ├── models.py     # FileToolActivityLog model with compound indexes
 │   │   ├── mixins.py     # Logging mixins for API views
-│   │   └── views/        # Admin analytics & log query endpoints
+│   │   └── views.py      # Admin analytics & log query endpoints
 │   ├── common/           # Shared models, mixins, custom pagination, routers
 │   │   ├── middleware.py # Origin checks & security enforcement
 │   │   └── helpers.py    # File size limits, IP resolvers, utility functions
@@ -134,8 +134,8 @@ EasyFile_Backend/
 │       ├── views/        # File tool API endpoints
 │       └── urls.py
 ├── config/               # Project configuration, settings, Celery app, WSGI
-│   ├── settings/         # Base, local, and production settings
-│   ├── celery.py         # Celery instance configuration
+│   ├── settings/         # Base, development, and deployment settings
+│   ├── celery_app.py     # Celery instance configuration
 │   └── urls.py           # Root URL routing
 ├── docker/               # Container deployment manifests
 │   └── deployment/       # Dockerfile, docker-compose (app.yml), supervisord conf
@@ -188,6 +188,7 @@ EasyFile_Backend/
 - Redis (running locally on port 6379 or via Docker)
 - PostgreSQL (or configure SQLite for local experiments)
 - Ghostscript (required for PDF compression: `gs` / `gswin64c`)
+- LibreOffice (required for Excel to PDF conversion: `soffice`)
 
 ### Local Setup
 
@@ -253,12 +254,7 @@ docker compose -f docker/deployment/app.yml up -d --build
 
 ---
 
-## 🧪 Testing & Code Quality
-
-Run the test suite using Django's test runner:
-```bash
-python manage.py test apps/filetools
-```
+## 🧹 Code Quality
 
 Run code formatting and linting:
 ```bash
