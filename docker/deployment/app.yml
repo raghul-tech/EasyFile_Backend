@@ -37,7 +37,7 @@ services:
 
     restart: unless-stopped
 
-    command: redis-server --appendonly yes
+    command: redis-server --appendonly yes --maxmemory 64mb --maxmemory-policy allkeys-lru
 
     volumes:
       - redis_data:/data
